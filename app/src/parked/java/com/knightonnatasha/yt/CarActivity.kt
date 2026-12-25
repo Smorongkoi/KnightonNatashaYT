@@ -2,14 +2,12 @@ package com.knightonnatasha.yt
 
 import android.annotation.SuppressLint
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.WindowManager
-import android.view.inputmethod.EditorInfo
-import android.widget.EditText
+import com.knightonnatasha.yt.Ui.askSearch
 
 /** หน้าบนจอรถ: แสดงภาพจาก [ParkedSession] และส่งนิ้วไปให้ */
 class CarActivity : Activity(), SurfaceHolder.Callback {
@@ -58,20 +56,5 @@ class CarActivity : Activity(), SurfaceHolder.Callback {
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() = back()
 
-    /** พิมพ์ในหน้าเว็บที่วาดผ่านจอเสมือนไม่ได้ จึงมีช่องค้นหาของแอพเอง */
-    private fun search() {
-        val input = EditText(this).apply {
-            hint = "ชื่อเพลง คำค้น หรือลิงก์"
-            isSingleLine = true
-            imeOptions = EditorInfo.IME_ACTION_SEARCH
-        }
-        val dialog = AlertDialog.Builder(this).setTitle("ค้นหาใน YouTube").setView(input)
-            .setNegativeButton("ยกเลิก", null)
-            .setPositiveButton("ค้นหา") { _, _ -> Links.fromInput(input.text.toString())?.let(session::open) }
-            .create()
-        input.setOnEditorActionListener { _, _, _ -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick() }
-        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
-        dialog.show()
-        input.requestFocus()
-    }
+    private fun search() = askSearch(session::open)
 }

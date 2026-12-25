@@ -19,6 +19,8 @@ class StageFrame(
     private val stage: () -> Stage?,
     private val onBack: () -> Unit,
     onSearch: (() -> Unit)? = null,
+    /** ซ่อนแถบระบบไว้ตลอด ใช้กับจอคู่บนมือถือที่ต้องการพื้นที่ภาพมากที่สุด */
+    private val immersive: Boolean = false,
 ) : FrameLayout(activity) {
     private val rail = LinearLayout(activity).apply {
         orientation = LinearLayout.VERTICAL
@@ -60,7 +62,7 @@ class StageFrame(
         rail.visibility = if (cinema || dark) View.GONE else View.VISIBLE
         exit.visibility = if (cinema && !dark) View.VISIBLE else View.GONE
         @Suppress("DEPRECATION")
-        activity.window.decorView.systemUiVisibility = if (!dark) 0 else
+        activity.window.decorView.systemUiVisibility = if (!dark && !immersive) 0 else
             View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
     }
 

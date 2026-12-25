@@ -7,6 +7,8 @@ import android.view.Surface
 interface CarScreen {
     /** ขนาดภาพบนจอรถ หรือ null เมื่อยังไม่มีภาพ */
     val screenSize: Pair<Int, Int>?
+    /** ตัวเล่นที่วาดภาพนี้ ให้แถบปุ่มบนมือถือสั่งงานได้ */
+    val stage: Stage?
     fun open(url: String)
     fun setEq(eq: EqSettings)
     fun showOnPhone(surface: Surface, w: Int, h: Int)
@@ -16,7 +18,7 @@ interface CarScreen {
     fun backFromPhone(): Boolean
 }
 
-/** จอรถที่เชื่อมต่ออยู่ ใช้บน main thread เท่านั้น */
+/** จอรถที่เชื่อมต่ออยู่ ใช้บน main thread เท่านั้น  [changed] ถูกเรียกเมื่อจอหรือโหมดของภาพ (เต็มจอ หน้ามืด) เปลี่ยน */
 object CarLink {
     val listeners = mutableSetOf<() -> Unit>()
     var current: CarScreen? = null

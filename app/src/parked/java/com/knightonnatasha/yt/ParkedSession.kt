@@ -19,7 +19,7 @@ class ParkedSession private constructor(private val context: Context) : CarScree
     private val store = Store(context)
     private val display = CarDisplay(context, store)
     val media = MediaControls(context) { display.stage }
-    val stage get() = display.stage
+    override val stage get() = display.stage
     var onModeChanged: () -> Unit = {}
     var onClosed: () -> Unit = {}
     private var wasConnected = false
@@ -41,7 +41,7 @@ class ParkedSession private constructor(private val context: Context) : CarScree
     fun attach(surface: Surface, w: Int, h: Int, dpi: Int) {
         if (display.attach(surface, w, h, dpi)) {
             stage?.let { s ->
-                s.onModeChanged = { onModeChanged() }
+                s.onModeChanged = { onModeChanged(); CarLink.changed() }
                 s.onPlayback = { media.update(it) }
             }
             CarLink.changed()

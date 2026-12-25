@@ -1,5 +1,7 @@
 package com.knightonnatasha.yt
 
+import android.app.Activity
+import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
@@ -8,6 +10,9 @@ import android.graphics.drawable.RippleDrawable
 import android.content.res.ColorStateList
 import android.view.Gravity
 import android.view.View
+import android.view.WindowManager
+import android.view.inputmethod.EditorInfo
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 
@@ -51,6 +56,23 @@ object Ui {
     fun Context.row() = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
+    }
+
+    /** พิมพ์ในหน้าเว็บที่วาดผ่านจอเสมือนไม่ได้ จึงมีช่องค้นหาของแอพเอง */
+    fun Activity.askSearch(onUrl: (String) -> Unit) {
+        val input = EditText(this).apply {
+            hint = "ชื่อเพลง คำค้น หรือลิงก์"
+            isSingleLine = true
+            imeOptions = EditorInfo.IME_ACTION_SEARCH
+        }
+        val dialog = AlertDialog.Builder(this).setTitle("ค้นหาใน YouTube").setView(input)
+            .setNegativeButton("ยกเลิก", null)
+            .setPositiveButton("ค้นหา") { _, _ -> Links.fromInput(input.text.toString())?.let(onUrl) }
+            .create()
+        input.setOnEditorActionListener { _, _, _ -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick() }
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        dialog.show()
+        input.requestFocus()
     }
 
     fun LinearLayout.addGap(view: View, top: Int = 0, weight: Float = 0f, start: Int = 0) {

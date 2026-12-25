@@ -84,7 +84,7 @@ class CarSession : Session(), CarController, CarScreen, DefaultLifecycleObserver
             val stage = display.stage ?: return
             stage.setCovered(gate.locked)
             if (created) {
-                stage.onModeChanged = ::sync
+                stage.onModeChanged = { sync(); CarLink.changed() }
                 stage.onPlayback = { media.update(it); sync() }
                 pendingUrl?.let(stage::open)
                 pendingUrl = null
@@ -138,6 +138,7 @@ class CarSession : Session(), CarController, CarScreen, DefaultLifecycleObserver
     }
 
     override val screenSize get() = display.size
+    override val stage get() = if (::display.isInitialized) display.stage else null
     override fun showOnPhone(surface: android.view.Surface, w: Int, h: Int) = display.showOnPhone(surface, w, h)
     override fun hideFromPhone() = display.hideFromPhone()
     override fun touchFromPhone(e: android.view.MotionEvent) { display.stage?.touchFromPhone(e) }
