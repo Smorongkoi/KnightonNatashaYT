@@ -121,6 +121,31 @@ class CarDisplayTest {
         // วิดีโอ 2:1 บนจอ 800x480 เต็มความกว้าง จุดกลางล่างของจอต้องเป็นสีแดง
         waitFor("เต็มจอ") { near(frame().getPixel(700, 400), 255, 0, 0) }
         save("cinema")
+
+        // จอคู่: มือถือจอจัตุรัสต้องเห็นวิดีโอเดียวกันตรงกลาง มีขอบดำบนล่าง
+        val phone = ImageReader.newInstance(480, 480, PixelFormat.RGBA_8888, 3)
+        onMain { car.showOnPhone(phone.surface, 480, 480) }
+        var shot: Bitmap? = null
+        waitFor("ภาพเดียวกันบนมือถือ") {
+            phone.acquireLatestImage()?.use { img ->
+                val p = img.planes[0]
+                shot = Bitmap.createBitmap(p.rowStride / p.pixelStride, 480, Bitmap.Config.ARGB_8888).apply { copyPixelsFromBuffer(p.buffer) }
+            }
+            shot?.let { near(it.getPixel(240, 240), 255, 0, 0) && near(it.getPixel(240, 20), 0, 0, 0) && near(it.getPixel(240, 460), 0, 0, 0) } == true
+        }
+        assertTrue("จอรถต้องยังแสดงอยู่", near(frame().getPixel(700, 400), 255, 0, 0))
+        // แตะบนมือถือขณะเต็มจอ = พัก/เล่น
+        fun phoneTap() = onMain {
+            val t = SystemClock.uptimeMillis()
+            for (a in listOf(android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP))
+                android.view.MotionEvent.obtain(t, t, a, 400f, 240f, 0).let { car.stage!!.touchFromPhone(it); it.recycle() }
+        }
+        phoneTap()
+        waitFor("แตะมือถือแล้วพัก") { onMain { !car.stage!!.playback.playing } }
+        phoneTap()
+        waitFor("แตะมือถือแล้วเล่น") { onMain { car.stage!!.playback.playing } }
+        onMain { car.hideFromPhone() }
+        phone.close()
         onMain { car.stage!!.toggleCinema() }
         waitFor("ออกจากเต็มจอ") { near(frame().getPixel(700, 400), 0, 255, 0) }
 

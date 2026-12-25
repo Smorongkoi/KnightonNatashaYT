@@ -73,6 +73,7 @@ class CarSession : Session(), CarController, DefaultLifecycleObserver {
         speed.start()
         main.post(ticker)
         current = this
+        notifyListeners()
         return screen
     }
 
@@ -88,6 +89,7 @@ class CarSession : Session(), CarController, DefaultLifecycleObserver {
                 stage.onPlayback = { media.update(it); sync() }
                 pendingUrl?.let(stage::open)
                 pendingUrl = null
+                notifyListeners()
             }
         }
 
@@ -136,10 +138,19 @@ class CarSession : Session(), CarController, DefaultLifecycleObserver {
         display.stage?.applyEq()
     }
 
+    /** ขนาดภาพบนจอรถ หรือ null เมื่อยังไม่เปิดบนจอรถ */
+    val screenSize get() = if (display.stage == null) null else display.width to display.height
+    fun showOnPhone(surface: android.view.Surface, w: Int, h: Int) = display.showOnPhone(surface, w, h)
+    fun hideFromPhone() = display.hideFromPhone()
+    fun touchFromPhone(e: android.view.MotionEvent) { display.stage?.touchFromPhone(e) }
+
     override fun onCarConfigurationChanged(newConfiguration: Configuration) = Unit
 
     override fun onDestroy(owner: LifecycleOwner) {
-        if (current === this) current = null
+        if (current === this) {
+            current = null
+            notifyListeners() // ให้มือถือเลิกใช้ภาพก่อนปิด GL
+        }
         main.removeCallbacksAndMessages(null)
         if (!::display.isInitialized) return
         speed.stop()
@@ -151,5 +162,9 @@ class CarSession : Session(), CarController, DefaultLifecycleObserver {
         /** จอรถที่กำลังเชื่อมต่อ ใช้ส่งลิงก์จากมือถือไปเปิด */
         var current: CarSession? = null
             private set
+
+        /** แจ้งหน้าจอมือถือเมื่อจอรถเชื่อมต่อหรือหลุด (main thread) */
+        val listeners = mutableSetOf<() -> Unit>()
+        private fun notifyListeners() = listeners.toList().forEach { it() }
     }
 }

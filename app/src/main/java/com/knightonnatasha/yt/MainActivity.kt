@@ -45,9 +45,27 @@ class MainActivity : Activity() {
         handleShare(intent)
     }
 
+    /** เสียบสายแล้วเปิดบนจอรถขณะหน้านี้อยู่: เปิดจอคู่ให้เอง ครั้งเดียวต่อการเชื่อมต่อ */
+    private val onSession: () -> Unit = {
+        render()
+        val car = CarSession.current
+        if (car?.screenSize != null && mirrored !== car) mirror()
+    }
+
     override fun onResume() {
         super.onResume()
-        render()
+        CarSession.listeners += onSession
+        onSession()
+    }
+
+    override fun onPause() {
+        CarSession.listeners -= onSession
+        super.onPause()
+    }
+
+    private fun mirror() {
+        mirrored = CarSession.current
+        startActivity(Intent(this, MirrorActivity::class.java))
     }
 
     override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, results: IntArray) {
@@ -69,6 +87,9 @@ class MainActivity : Activity() {
         if (isCar) {
             section("สถานะ")
             info(if (CarSession.current != null) "● เชื่อมต่อจอรถอยู่" else "○ ยังไม่ได้เปิดบนจอรถ")
+            if (CarSession.current?.screenSize != null) {
+                content.addGap(button("แสดงภาพเดียวกับจอรถ", true) { mirror() }, 8)
+            }
             info(if (installedForCar()) "● การติดตั้งพร้อมสำหรับ Android Auto" else
                 "▲ Android Auto อาจไม่แสดงแอพนี้ เพราะไม่ได้ติดตั้งด้วยสคริปต์ install.ps1 (ดูคู่มือใน GitHub)")
             if (locationReady()) info("● ตรวจการจอดด้วย GPS ได้") else {
@@ -207,6 +228,11 @@ class MainActivity : Activity() {
     private fun saveEq(eq: EqSettings) {
         CarSession.current?.setEq(eq) ?: run { store.eq = eq }
         render()
+    }
+
+    private companion object {
+        /** กันไม่ให้เด้งเข้าจอคู่ซ้ำหลังผู้ใช้กดออกมาเอง */
+        var mirrored: CarSession? = null
     }
 
     private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()

@@ -220,6 +220,16 @@ class Stage(context: Context, private val store: Store) : FrameLayout(context) {
         touch(up - 50, up, MotionEvent.ACTION_UP, x, y)
     }
 
+    /** นิ้วจริงจากมือถือ (จอคู่) ใช้กติกาเดียวกับจอรถ */
+    fun touchFromPhone(e: MotionEvent) {
+        val playArea = cinema && !dark && fullscreen.visibility != VISIBLE
+        when {
+            covered && !dark -> Unit
+            playArea -> if (e.actionMasked == MotionEvent.ACTION_UP) togglePlay()
+            else -> dispatchTouchEvent(e)
+        }
+    }
+
     fun scroll(dx: Float, dy: Float, smooth: Boolean = false) {
         if (covered || dark) return
         when {

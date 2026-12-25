@@ -39,6 +39,14 @@ class LogicTest {
         assertTrue(gate.locked)
     }
 
+    @Test fun mirrorFitsAndMapsTouches() {
+        val f = Fit.of(800, 480, 2000, 1000) // จอมือถือกว้างกว่า: ขอบดำซ้ายขวา
+        assertEquals(listOf(166, 0, 1667, 1000), listOf(f.x, f.y, f.w, f.h))
+        assertEquals(400f, f.toSourceX(1000f), 1f)
+        assertEquals(240f, f.toSourceY(500f), 1f)
+        assertTrue(f.toSourceX(10f) < 0)
+    }
+
     @Test fun linksFromInput() {
         assertNull(Links.fromInput("  "))
         assertEquals("https://m.youtube.com/results?search_query=lo-fi+%E0%B9%80%E0%B8%9E%E0%B8%A5%E0%B8%87", Links.fromInput("lo-fi เพลง"))

@@ -2,38 +2,47 @@ package com.knightonnatasha.yt
 
 import android.app.Presentation
 import android.content.Context
-import android.graphics.PixelFormat
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
-import android.media.ImageReader
-import android.os.Handler
-import android.os.Looper
 import android.view.Surface
 import android.view.ViewGroup
 import android.view.WindowManager
 
 /**
- * วาด [Stage] ลงบน Surface ของจอรถผ่าน VirtualDisplay
- * เมื่อผู้ใช้สลับไปแผนที่ Surface จะหายไป จึงย้ายไปวาดลงที่พักภาพแทน เพื่อให้เสียงเล่นต่อไม่สะดุด
+ * วาด [Stage] ครั้งเดียวผ่าน VirtualDisplay แล้วให้ [Splitter] ส่งภาพออกจอรถและมือถือ
+ * เมื่อผู้ใช้สลับไปแผนที่ จอรถหายไปแต่ Stage ยังทำงาน เสียงจึงเล่นต่อไม่สะดุด
  */
 class CarDisplay(private val context: Context, private val store: Store) {
+    private class Phone(val surface: Surface, val w: Int, val h: Int)
+
     private var display: VirtualDisplay? = null
     private var presentation: Presentation? = null
-    private var parking: ImageReader? = null
+    private var splitter: Splitter? = null
+    private var phone: Phone? = null
 
+    var width = 0
+        private set
+    var height = 0
+        private set
     var stage: Stage? = null
         private set
 
     /** คืน true เมื่อเพิ่งสร้าง Stage ใหม่ */
     fun attach(surface: Surface, width: Int, height: Int, dpi: Int): Boolean {
+        this.width = width
+        this.height = height
         display?.let {
+            splitter?.resize(width, height)
             it.resize(width, height, dpi)
-            it.surface = surface
-            closeParking()
+            splitter?.add(CAR, surface, width, height)
             return false
         }
+        val split = Splitter(width, height)
+        splitter = split
+        split.add(CAR, surface, width, height)
+        phone?.let { split.add(PHONE, it.surface, it.w, it.h) }
         val vd = context.getSystemService(DisplayManager::class.java).createVirtualDisplay(
-            "KnightonNatashaYT", width, height, dpi, surface, DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY,
+            "KnightonNatashaYT", width, height, dpi, split.input, DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY,
         )
         display = vd
         val p = Presentation(context, vd.display, R.style.AppTheme)
@@ -51,19 +60,16 @@ class CarDisplay(private val context: Context, private val store: Store) {
         return true
     }
 
-    fun detach() {
-        val vd = display ?: return
-        if (parking != null) return
-        val size = android.graphics.Point().also { @Suppress("DEPRECATION") vd.display.getRealSize(it) }
-        val reader = ImageReader.newInstance(size.x.coerceAtLeast(1), size.y.coerceAtLeast(1), PixelFormat.RGBA_8888, 2)
-        reader.setOnImageAvailableListener({ r -> runCatching { r.acquireLatestImage()?.close() } }, Handler(Looper.getMainLooper()))
-        parking = reader
-        vd.surface = reader.surface
+    fun detach() { splitter?.remove(CAR) }
+
+    fun showOnPhone(surface: Surface, w: Int, h: Int) {
+        phone = Phone(surface, w, h)
+        splitter?.add(PHONE, surface, w, h)
     }
 
-    private fun closeParking() {
-        parking?.close()
-        parking = null
+    fun hideFromPhone() {
+        phone = null
+        splitter?.remove(PHONE)
     }
 
     fun release() {
@@ -73,6 +79,13 @@ class CarDisplay(private val context: Context, private val store: Store) {
         presentation = null
         display?.release()
         display = null
-        closeParking()
+        splitter?.release()
+        splitter = null
+        phone = null
+    }
+
+    private companion object {
+        const val CAR = "car"
+        const val PHONE = "phone"
     }
 }
