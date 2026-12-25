@@ -214,9 +214,10 @@ class Stage(context: Context, private val store: Store) : FrameLayout(context) {
     fun tap(x: Float, y: Float) {
         if (covered && !dark) return
         if (cinema && !dark && fullscreen.visibility != VISIBLE) { togglePlay(); return }
-        val down = SystemClock.uptimeMillis()
-        touch(down, down, MotionEvent.ACTION_DOWN, x, y)
-        main.postDelayed({ if (!destroyed) touch(down, SystemClock.uptimeMillis(), MotionEvent.ACTION_UP, x, y) }, 60)
+        // ส่งกดและปล่อยติดกัน ถ้าหน่วงผ่านคิว ตอนเครื่องกระตุกการแตะจะกลายเป็นกดค้าง
+        val up = SystemClock.uptimeMillis()
+        touch(up - 50, up - 50, MotionEvent.ACTION_DOWN, x, y)
+        touch(up - 50, up, MotionEvent.ACTION_UP, x, y)
     }
 
     fun scroll(dx: Float, dy: Float, smooth: Boolean = false) {

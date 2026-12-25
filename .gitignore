@@ -8,3 +8,4 @@ signing/
 *.p12
 *.jks
 *.stackdump
+release/

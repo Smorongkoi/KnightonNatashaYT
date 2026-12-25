@@ -108,7 +108,8 @@ class CarDisplayTest {
 
     @Test fun webTapScrollCinemaCoverAndBackground() {
         openTestPage()
-        onMain { car.stage!!.tap(600f, 400f) }
+        // เครื่องกระตุก 1.5 วินาทีทันทีหลังแตะ: ต้องยังเป็นการแตะ ไม่ใช่กดค้าง
+        onMain { car.stage!!.tap(600f, 400f); SystemClock.sleep(1500) }
         waitFor("แตะแล้วหน้าเว็บตอบสนอง") { near(frame().getPixel(600, 400), 0, 255, 0) }
 
         onMain { car.stage!!.play() }

@@ -6,7 +6,11 @@ PKG=com.knightonnatasha.yt
 adb install -r app/build/outputs/apk/car/debug/app-car-debug.apk || exit 1
 adb install -r app/build/outputs/apk/androidTest/car/debug/app-car-debug-androidTest.apk || exit 1
 adb logcat -c
-adb shell am instrument -w $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee emulator-out/result.txt
+T=$PKG.CarDisplayTest
+R=$PKG.test/androidx.test.runner.AndroidJUnitRunner
+adb shell am instrument -w -e notClass $T#youtubeSnapshot $R | tee emulator-out/result.txt
+# เก็บหลักฐานเท่านั้น ผลขึ้นกับ YouTube จึงไม่ใช้ตัดสินผ่าน/ตก
+adb shell am instrument -w -e class $T#youtubeSnapshot $R | tee emulator-out/youtube.txt
 adb pull /sdcard/Android/data/$PKG/files/shots emulator-out/ || true
 
 adb shell am start -W -n $PKG/.MainActivity
