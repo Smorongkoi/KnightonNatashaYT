@@ -6,9 +6,9 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
-import androidx.core.app.ServiceCompat
 import androidx.media.app.NotificationCompat.MediaStyle
 
 /** ให้ระบบไม่หยุดเสียงเมื่อหน้าบนจอรถถูกปิด และมีปุ่มปิดในการแจ้งเตือน */
@@ -27,7 +27,8 @@ class PlayService : Service() {
             .addAction(R.drawable.ic_back, "ปิด", action(CLOSE))
         if (session != null) b.setStyle(MediaStyle().setMediaSession(session.media.token).setShowActionsInCompactView(0, 1))
         // ต้องเรียกทุกครั้งหลัง startForegroundService แม้กำลังจะปิด
-        ServiceCompat.startForeground(this, 1, b.build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+        if (Build.VERSION.SDK_INT >= 29) startForeground(1, b.build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+        else startForeground(1, b.build())
         when {
             session == null -> stopSelf()
             intent?.action == TOGGLE -> session.stage?.togglePlay()

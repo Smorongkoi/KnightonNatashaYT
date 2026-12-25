@@ -15,7 +15,8 @@ import androidx.lifecycle.Observer
  * Android Auto เปิด [CarActivity] ให้เฉพาะตอนจอด: หน้านั้นไม่อยู่ข้างหน้าเมื่อไหร่ ม่านจะบังภาพทั้งสองจอทันที
  */
 class ParkedSession private constructor(private val context: Context) : CarScreen {
-    private val display = CarDisplay(context, Store(context))
+    private val store = Store(context)
+    private val display = CarDisplay(context, store)
     val media = MediaControls(context) { display.stage }
     val stage get() = display.stage
     var onModeChanged: () -> Unit = {}
@@ -57,6 +58,10 @@ class ParkedSession private constructor(private val context: Context) : CarScree
 
     override val screenSize get() = display.size
     override fun open(url: String) { stage?.open(url) }
+    override fun setEq(eq: EqSettings) {
+        store.eq = eq
+        stage?.applyEq()
+    }
     override fun showOnPhone(surface: Surface, w: Int, h: Int) = display.showOnPhone(surface, w, h)
     override fun hideFromPhone() = display.hideFromPhone()
     override fun touchFromPhone(e: MotionEvent) { stage?.touchFromPhone(e) }

@@ -8,6 +8,7 @@ interface CarScreen {
     /** ขนาดภาพบนจอรถ หรือ null เมื่อยังไม่มีภาพ */
     val screenSize: Pair<Int, Int>?
     fun open(url: String)
+    fun setEq(eq: EqSettings)
     fun showOnPhone(surface: Surface, w: Int, h: Int)
     fun hideFromPhone()
     fun touchFromPhone(e: MotionEvent)
