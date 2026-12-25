@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- รุ่น car (จอคู่) ใช้สีส้มสด ให้ต่างจากรุ่น parked ที่เป็นสีเขียวอมฟ้า -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#FF6A00" />
+</shape>
