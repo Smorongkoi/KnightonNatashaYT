@@ -29,9 +29,9 @@ object PageScripts {
             st.textContent='.kn-sp{transform:none!important;contain:none!important;filter:none!important;perspective:none!important;'+
               'will-change:auto!important;overflow:visible!important;clip-path:none!important;backdrop-filter:none!important;'+
               'container-type:normal!important;opacity:1!important;z-index:2147483647!important}'+
-              '.kn-skip,.kn-skip *{visibility:visible!important}'+
+              'html body .kn-skip.kn-skip,html body .kn-skip.kn-skip *{visibility:visible!important}'+ // ต้องชนะกฎซ่อนของโหมดเต็มจอ
               '.kn-skip,.kn-skip *{font-size:12vmin!important;line-height:1.3!important;color:#fff!important}'+
-              '.kn-skip{position:fixed!important;left:0!important;top:0!important;right:0!important;bottom:0!important;'+
+              'html body .kn-skip.kn-skip{position:fixed!important;left:0!important;top:0!important;right:0!important;bottom:0!important;'+
               'width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;margin:0!important;'+
               'padding:0!important;border:0!important;border-radius:0!important;transform:none!important;opacity:1!important;'+
               'justify-content:center!important;align-items:center!important;text-align:center!important;pointer-events:auto!important;'+
