@@ -18,7 +18,7 @@ object PageScripts {
         var d=isFinite(v.duration)?v.duration:0;
         var mp=document.getElementById('movie_player');
         var cued=location.pathname==='/watch'&&!!mp&&!!mp.getPlayerState&&mp.getPlayerState()===5;
-        return {has:true,cued:cued,url:location.href,playing:!v.paused&&!v.ended&&!!v.currentSrc,pos:v.currentTime||0,dur:d||0,
+        return {has:!!v.currentSrc,cued:cued,url:location.href,playing:!v.paused&&!v.ended&&!!v.currentSrc,pos:v.currentTime||0,dur:d||0,
           title:(m&&m.title)||document.title||'',artist:(m&&m.artist)||''};""")
 
     /** สำหรับชุดทดสอบ: เหตุผลที่วิดีโอไม่เดิน */
@@ -56,7 +56,7 @@ object PageScripts {
 
     /** เต็มจอโดยใช้ CSS เพราะ requestFullscreen ต้องมาจากนิ้วแตะในหน้าเว็บเท่านั้น เรียกซ้ำได้ */
     val CINEMA_ON = run("""
-        var v=pick(); if(!v) return false;
+        var v=pick(); if(!v||!v.currentSrc) return false; // อย่าบังข้อความแจ้งของเว็บด้วยวิดีโอว่าง
         var st=document.getElementById('kn-cinema');
         if(!st){
           st=document.createElement('style'); st.id='kn-cinema';
