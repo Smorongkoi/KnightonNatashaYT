@@ -23,7 +23,13 @@ private fun CarContext.action(res: Int, onClick: () -> Unit) =
 class MainScreen(carContext: CarContext, private val car: CarController) : Screen(carContext) {
     override fun onGetTemplate(): Template {
         val play = carContext.action(if (car.playing) R.drawable.ic_pause else R.drawable.ic_play) { car.togglePlay() }
+        val dark = carContext.action(R.drawable.ic_dark) { car.toggleDark() }
         val strip = ActionStrip.Builder()
+        if (car.dark) {
+            // หน้ามืด: เหลือปุ่มของระบบให้น้อยที่สุด ปุ่มควบคุมอยู่บนจอดำแล้ว
+            return NavigationTemplate.Builder().setActionStrip(strip.addAction(dark).build())
+                .setMapActionStrip(ActionStrip.Builder().addAction(Action.PAN).build()).build()
+        }
         if (car.locked) {
             // Android Auto เป็นผู้ตรวจว่ารถจอดอยู่ ถ้ารถวิ่ง ปุ่มนี้กดไม่ติด
             strip.addAction(
@@ -31,7 +37,8 @@ class MainScreen(carContext: CarContext, private val car: CarController) : Scree
                     .setOnClickListener(ParkedOnlyOnClickListener.create { car.confirmParked() }).build(),
             )
             strip.addAction(play)
-            return NavigationTemplate.Builder().setActionStrip(strip.build()).build()
+            val map = ActionStrip.Builder().addAction(Action.PAN).addAction(dark).build()
+            return NavigationTemplate.Builder().setActionStrip(strip.build()).setMapActionStrip(map).build()
         }
         strip.addAction(carContext.action(R.drawable.ic_home) { car.home() })
         strip.addAction(carContext.action(R.drawable.ic_search) { screenManager.push(SearchScreen(carContext, car)) })
@@ -42,6 +49,7 @@ class MainScreen(carContext: CarContext, private val car: CarController) : Scree
             .addAction(Action.PAN)
             .addAction(carContext.action(R.drawable.ic_back) { car.back() })
             .addAction(play)
+            .addAction(dark)
             .build()
         return NavigationTemplate.Builder().setActionStrip(strip.build()).setMapActionStrip(map).build()
     }

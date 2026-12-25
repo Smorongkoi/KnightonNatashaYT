@@ -25,6 +25,21 @@ object PageScripts {
     fun seekBy(seconds: Int) = run(
         "var v=pick(); if(v){var e=isFinite(v.duration)?v.duration:1e9; v.currentTime=Math.max(0,Math.min(e,v.currentTime+($seconds)));} return !!v;")
 
+    /** เปลี่ยนรายการ: ตัวเล่น YouTube → ปุ่มของเว็บ → ถ้าไม่มีทั้งคู่ ข้าม 10 วินาที */
+    fun track(next: Boolean) = run("""
+        var n=$next, mp=document.getElementById('movie_player');
+        var hasList=/[?&]list=/.test(location.search);
+        if(mp&&location.pathname==='/watch'){
+          if(n&&mp.nextVideo){mp.nextVideo(); return 'player';}
+          if(!n&&hasList&&mp.previousVideo){mp.previousVideo(); return 'player';}
+        }
+        var q=n?'.next-button,[aria-label="Next"],[aria-label="Next video"],[aria-label="ถัดไป"],[aria-label="วิดีโอถัดไป"]'
+               :'.previous-button,[aria-label="Previous"],[aria-label="Previous video"],[aria-label="ก่อนหน้า"],[aria-label="วิดีโอก่อนหน้า"]';
+        var b=document.querySelector(q);
+        if(b&&!b.disabled&&b.getAttribute('aria-disabled')!=='true'){b.click(); return 'button';}
+        var v=pick(); if(v) v.currentTime=Math.max(0,v.currentTime+(n?10:-10));
+        return 'seek';""")
+
     fun seekTo(seconds: Double) = run("var v=pick(); if(v) v.currentTime=$seconds; return !!v;")
 
     /** เต็มจอโดยใช้ CSS เพราะ requestFullscreen ต้องมาจากนิ้วแตะในหน้าเว็บเท่านั้น เรียกซ้ำได้ */

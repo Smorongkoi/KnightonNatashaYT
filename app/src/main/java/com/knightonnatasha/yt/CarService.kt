@@ -30,10 +30,12 @@ class CarService : CarAppService() {
 interface CarController {
     val locked: Boolean
     val playing: Boolean
+    val dark: Boolean
     fun home()
     fun back()
     fun togglePlay()
     fun toggleCinema()
+    fun toggleDark()
     fun open(url: String)
     fun confirmParked()
     fun setEq(eq: EqSettings)
@@ -49,7 +51,7 @@ class CarSession : Session(), CarController, DefaultLifecycleObserver {
     private lateinit var speed: SpeedSource
     private lateinit var screen: MainScreen
     private var pendingUrl: String? = null
-    private var shownState: Pair<Boolean, Boolean>? = null
+    private var shownState: Triple<Boolean, Boolean, Boolean>? = null
 
     private val ticker = object : Runnable {
         override fun run() {
@@ -82,6 +84,7 @@ class CarSession : Session(), CarController, DefaultLifecycleObserver {
             val stage = display.stage ?: return
             stage.setCovered(gate.locked)
             if (created) {
+                stage.onModeChanged = ::sync
                 stage.onPlayback = { media.update(it); sync() }
                 pendingUrl?.let(stage::open)
                 pendingUrl = null
@@ -104,7 +107,7 @@ class CarSession : Session(), CarController, DefaultLifecycleObserver {
     private fun sync() {
         val stage = display.stage
         if (stage != null && stage.covered != gate.locked) stage.setCovered(gate.locked)
-        val state = locked to playing
+        val state = Triple(locked, playing, dark)
         if (state != shownState) {
             shownState = state
             screen.invalidate()
@@ -113,12 +116,14 @@ class CarSession : Session(), CarController, DefaultLifecycleObserver {
 
     override val locked get() = gate.locked
     override val playing get() = display.stage?.playback?.playing == true
+    override val dark get() = display.stage?.dark == true
     override val eq get() = store.eq
 
     override fun home() { display.stage?.showHome() }
     override fun back() { display.stage?.back() }
     override fun togglePlay() { display.stage?.togglePlay() }
     override fun toggleCinema() { display.stage?.toggleCinema() }
+    override fun toggleDark() { display.stage?.let { it.setDark(!it.dark) } }
     override fun confirmParked() { gate.onHostConfirmedParked(); sync() }
 
     override fun open(url: String) {

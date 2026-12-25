@@ -18,12 +18,13 @@ import org.robolectric.annotation.Config
 class CarScreensTest {
     private val ctx = TestCarContext.createCarContext(ApplicationProvider.getApplicationContext())
 
-    private class Fake(override var locked: Boolean, override var playing: Boolean = false) : CarController {
+    private class Fake(override var locked: Boolean, override var playing: Boolean = false, override val dark: Boolean = false) : CarController {
         var opened: String? = null
         override fun home() = Unit
         override fun back() = Unit
         override fun togglePlay() = Unit
         override fun toggleCinema() = Unit
+        override fun toggleDark() = Unit
         override fun open(url: String) { opened = url }
         override fun confirmParked() { locked = false }
         override fun setEq(eq: EqSettings) = Unit
@@ -35,7 +36,14 @@ class CarScreensTest {
         val actions = t.actionStrip!!.actions
         assertEquals(2, actions.size)
         assertTrue(actions[0].onClickDelegate!!.isParkedOnly)
-        assertNull(t.mapActionStrip)
+        // แตะหน้ามืดได้ขณะรถวิ่ง แต่ไม่มีหน้าแรก ค้นหา หรือเต็มจอ
+        assertEquals(2, t.mapActionStrip!!.actions.size)
+    }
+
+    @Test fun darkModeKeepsOnlyExitAndPan() {
+        val t = MainScreen(ctx, Fake(true, dark = true)).onGetTemplate() as NavigationTemplate
+        assertEquals(1, t.actionStrip!!.actions.size)
+        assertEquals(Action.TYPE_PAN, t.mapActionStrip!!.actions.single().type)
     }
 
     @Test fun unlockedHasPanSoTouchesReachUs() {

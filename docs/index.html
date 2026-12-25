@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ติดตั้ง KnightonNatashaYT ลงรถ</title>
+<meta name="claude:search" content="คู่มือภาษาไทยสำหรับติดตั้งแอพ KnightonNatashaYT เพื่อเปิด YouTube บนจอรถผ่าน Android Auto มีปุ่มดาวน์โหลด APK สองรุ่น ขั้นตอนบนคอม มือถือ และในรถ พร้อมวิธีแก้เมื่อไอคอนไม่ขึ้น หน้าตาเป็นแผงหน้าปัดรถสีเข้มกับพื้นสีเหลืองป้ายจราจร">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600&family=Sarabun:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15181a);--ink:light-dark(#16191b,#f2f3f1);--soft:light-dark(#eceeea,#23282a);--mute:light-dark(#4c5553,#b4bcb9);--sign:#ffc917;--road:#23292b;--link:light-dark(#0b57a4,#8ec5ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Sarabun,"Noto Sans Thai",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Kanit,"Noto Sans Thai",sans-serif;font-weight:600;line-height:1.25;margin:0}
+h1{overflow-wrap:anywhere;font-size:clamp(28px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:20px}
+p{margin:.5em 0;max-width:66ch}a{color:var(--link)}
+.band{padding-block:clamp(32px,5vw,64px);padding-inline:max(5vw,16px)}.in{max-width:1160px;margin:auto}
+.hero{background:var(--sign);color:#16191b}.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:36px;align-items:center}
+.hero svg{width:100%;height:auto;display:block}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.btn{display:inline-flex;align-items:center;min-height:52px;padding:8px 22px;border-radius:8px;background:#16191b;color:#fff;font:500 17px Kanit,sans-serif;text-decoration:none}
+.btn.two{background:transparent;color:#16191b;box-shadow:inset 0 0 0 2px #16191b}
+:focus-visible{outline:3px solid #0b57a4;outline-offset:3px}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px);margin-top:20px}
+ol{list-style:none;counter-reset:s;margin:24px 0 0;padding:0}
+ol>li{counter-increment:s;display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 16px;padding:18px 0;border-top:1px solid var(--soft)}
+ol>li::before{content:counter(s);width:44px;height:44px;border-radius:50%;background:var(--sign);color:#16191b;font:600 22px/44px Kanit,sans-serif;text-align:center}
+.cmd{display:flex;align-items:center;gap:10px;background:var(--road);border-radius:8px;padding:8px 8px 8px 14px;margin:10px 0}
+.cmd code{flex:1;overflow-x:auto;white-space:nowrap;color:#fff;font:15px/1.6 Consolas,monospace;padding-block:6px}
+.cmd button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:6px;background:var(--sign);color:#16191b;font:500 15px Kanit,sans-serif;cursor:pointer}
+.soft{background:var(--soft)}.dark{background:var(--road);color:#f4f5f2}
+ul{padding-left:1.2em;margin:.5em 0}li{margin:.3em 0}
+details{border-top:1px solid color-mix(in srgb,var(--ink) 20%,transparent);padding:6px 0}summary{cursor:pointer;min-height:44px;padding:8px 0;font:500 18px Kanit,sans-serif}
+@media(max-width:760px){.hero .in,.pick{grid-template-columns:minmax(0,1fr)}ol>li{grid-template-columns:44px minmax(0,1fr)}.btn{width:100%;justify-content:center}}
+</style></head><body>
+<header class="band hero"><div class="in"><div>
+<h1>ติดตั้ง KnightonNatashaYT เพื่อเปิด YouTube บนจอรถ</h1>
+<p>ลงแอพที่มือถือเครื่องเดียว ไม่ต้องลงอะไรที่ตัวรถ เมื่อต่อ Android Auto ไอคอนจะขึ้นบนจอรถเอง</p>
+<div class="btns"><a class="btn" href="https://github.com/Smorongkoi/KnightonNatashaYT/releases/latest/download/KnightonNatashaYT-car.apk">โหลด APK รุ่น car</a>
+<a class="btn two" href="https://github.com/Smorongkoi/KnightonNatashaYT/releases/latest/download/KnightonNatashaYT-parked.apk">โหลด APK รุ่น parked</a></div>
+<p>ต้องล็อกอิน GitHub บัญชี Smorongkoi ก่อนโหลด เพราะที่เก็บไฟล์เป็นแบบส่วนตัว</p></div>
+<svg viewBox="0 0 560 330" role="img" aria-label="มือถือต่อสายเข้ากับจอรถ จอรถแสดงวิดีโอ">
+<path d="M0 330V196Q0 150 60 140L190 112H560V330Z" fill="#23292b"/><path d="M0 196Q0 150 60 140L190 112H560V124H192L62 152Q8 162 0 206Z" fill="#48524f"/>
+<rect x="196" y="34" width="340" height="206" rx="16" fill="#0c0f10"/><rect x="196" y="34" width="340" height="206" rx="16" fill="none" stroke="#6b7774" stroke-width="3"/>
+<rect x="208" y="46" width="44" height="182" rx="6" fill="#1c2224"/><circle cx="230" cy="70" r="11" fill="#7a8683"/><circle cx="230" cy="106" r="11" fill="#7a8683"/><circle cx="230" cy="142" r="14" fill="#4fd1c5"/><path d="M226 135v14l12-7z" fill="#0c0f10"/><circle cx="230" cy="178" r="11" fill="#7a8683"/>
+<clipPath id="v"><rect x="260" y="46" width="264" height="182" rx="6"/></clipPath><g clip-path="url(#v)"><rect x="260" y="46" width="264" height="182" fill="#8fd0e8"/><circle cx="462" cy="88" r="22" fill="#fff3b8"/><path d="M260 170Q320 100 380 150T524 120V228H260Z" fill="#3f8f7b"/><path d="M260 200Q340 150 420 186T524 170V228H260Z" fill="#256353"/><rect x="260" y="204" width="264" height="24" fill="#0c0f10"/><rect x="272" y="214" width="240" height="5" rx="2" fill="#56625f"/><rect x="272" y="214" width="96" height="5" rx="2" fill="#ffc917"/></g>
+<circle cx="392" cy="130" r="30" fill="#fff"/><path d="M383 114v32l26-16z" fill="#16191b"/>
+<path d="M118 290C118 322 300 326 320 240" fill="none" stroke="#e9ece9" stroke-width="7"/>
+<rect x="62" y="112" width="104" height="184" rx="16" fill="#f4f5f2"/><rect x="69" y="121" width="90" height="166" rx="9" fill="#0b1220"/><rect x="88" y="172" width="52" height="38" rx="7" fill="#4fd1c5"/><path d="M107 181v20l17-10z" fill="#0b1220"/>
+</svg></div></header>
+
+<main>
+<section class="band"><div class="in"><h2>เลือกรุ่นตามที่คุณมี</h2><div class="pick">
+<div><h3>car: มีคอมพิวเตอร์และสาย USB</h3><p>รุ่นหลัก ใช้กับ Android 9 ขึ้นไป ดูภาพตอนจอด และเสียงเล่นต่อเมื่อรถวิ่งหรือสลับไปแผนที่</p><p><a href="#car">ไปที่วิธีลงรุ่น car</a></p></div>
+<div><h3>parked: มีแค่มือถือ</h3><p>ต้องเป็น Android 15 ขึ้นไป ใช้ได้เฉพาะตอนจอด เสียงหยุดเมื่อแอพถูกซ่อน</p><p><a href="#parked">ไปที่วิธีลงรุ่น parked</a></p></div>
+</div><p>ลงทั้งสองรุ่นพร้อมกันได้ ไม่ทับกัน ทั้งสองรุ่นยังไม่เคยทดสอบกับรถจริง ให้ลองครั้งแรกขณะจอดรถ</p></div></section>
+
+<section class="band soft" id="car"><div class="in"><h2>ลงรุ่น car ผ่านคอม Windows</h2><ol>
+<li><div><h3>เปิด USB debugging บนมือถือ</h3><p>การตั้งค่า › เกี่ยวกับโทรศัพท์ แตะ “หมายเลขบิลด์” 7 ครั้ง แล้วเข้าตัวเลือกสำหรับนักพัฒนา เปิด “การแก้ไขข้อบกพร่อง USB”</p><ul><li>Samsung: หมายเลขบิลด์อยู่ในเมนู “ข้อมูลซอฟต์แวร์” ถ้าเปิดไม่ได้ให้ปิดตัวบล็อกอัตโนมัติชั่วคราว</li><li>Xiaomi, Redmi, POCO: แตะ “เวอร์ชัน OS” แทน และเปิด “ติดตั้งผ่าน USB” ด้วย</li></ul></div></li>
+<li><div><h3>เตรียม adb บนคอม</h3><p>โหลด <a href="https://developer.android.com/tools/releases/platform-tools">Platform-Tools จาก Google</a> แตกไฟล์ แล้ววาง KnightonNatashaYT-car.apk ไว้ในโฟลเดอร์ platform-tools เดียวกัน</p></div></li>
+<li><div><h3>เสียบสายและตรวจว่าคอมเห็นมือถือ</h3><p>ในโฟลเดอร์ platform-tools คลิกช่องที่อยู่ พิมพ์ powershell แล้วกด Enter จากนั้นรันคำสั่งนี้ และแตะ “อนุญาต” บนมือถือ</p><div class="cmd"><code>.\adb devices</code><button type="button">คัดลอก</button></div><p>ต้องเห็นคำว่า device ต่อท้ายรหัสเครื่อง</p></div></li>
+<li><div><h3>ติดตั้งแอพ</h3><div class="cmd"><code>.\adb install -r -i com.android.vending KnightonNatashaYT-car.apk</code><button type="button">คัดลอก</button></div><p>ขึ้นว่า Success คือเสร็จ ส่วน -i บันทึกผู้ติดตั้งเป็น Play Store เพราะ Android Auto ไม่แสดงแอพประเภทนี้ถ้าลงจากไฟล์ตรง ๆ วิธีนี้ไม่ใช่วิธีทางการของ Google</p></div></li>
+<li><div><h3>อนุญาตตำแหน่ง</h3><p>เปิดแอพบนมือถือ แตะ “อนุญาตตำแหน่ง” แล้วเลือก “แน่นอน” แอพใช้ตรวจว่ารถวิ่งอยู่เท่านั้น จากนั้นปิด USB debugging ได้เลย</p></div></li>
+</ol></div></section>
+
+<section class="band" id="parked"><div class="in"><h2>ลงรุ่น parked ด้วยมือถืออย่างเดียว</h2><ol>
+<li><div><h3>ติดตั้งไฟล์</h3><p>เปิดหน้านี้บนมือถือ โหลดรุ่น parked เปิดไฟล์ แล้วอนุญาตให้เบราว์เซอร์ติดตั้งแอพ ถ้า Android ไม่ยอมให้ลงจากไฟล์ ให้ใช้คอมแล้วรันคำสั่งนี้แทน</p><div class="cmd"><code>.\adb install -r KnightonNatashaYT-parked.apk</code><button type="button">คัดลอก</button></div></div></li>
+<li><div><h3>เปิดโหมดนักพัฒนาของ Android Auto</h3><p>การตั้งค่ามือถือ ค้นหา Android Auto เลื่อนลงไปที่เวอร์ชัน แล้วแตะ “ข้อมูลเวอร์ชันและสิทธิ์” 10 ครั้ง กดตกลง</p></div></li>
+<li><div><h3>อนุญาตแหล่งที่ไม่รู้จัก</h3><p>แตะเมนู ⋮ มุมขวาบน › การตั้งค่าสำหรับนักพัฒนา แล้วติ๊ก “แหล่งที่ไม่รู้จัก”</p></div></li>
+</ol></div></section>
+
+<section class="band dark"><div class="in"><h2>เปิดใช้บนรถ</h2><ol>
+<li><div><h3>จอดรถ เข้าเกียร์ P แล้วต่อ Android Auto</h3><p>ถ้าต่ออยู่ก่อนแล้ว ให้ถอดและต่อใหม่หลังติดตั้ง</p></div></li>
+<li><div><h3>เปิด KnightonNatashaYT จากหน้ารวมแอพ</h3><p>รุ่น parked ใช้ชื่อ KnightonNatashaYT P</p></div></li>
+<li><div><h3>รุ่น car: กด “จอดแล้ว เปิดภาพ”</h3><p>ปุ่มนี้กดได้เฉพาะตอนจอด เมื่อรถวิ่งถึง 7 กม./ชม. ภาพจะถูกซ่อนและเหลือแต่เสียง</p></div></li>
+<li><div><h3>อยากปิดภาพ ให้กดรูปพระจันทร์</h3><p>จอจะมืดทั้งหน้า เสียงเล่นต่อ เหลือปุ่มเล็กล่างจอ: ย้อนกลับ ก่อนหน้า เล่น/พัก และถัดไป แตะย้อนกลับเพื่อกลับหน้าเดิม</p></div></li>
+</ol></div></section>
+
+<section class="band"><div class="in"><h2>ถ้าติดปัญหา</h2>
+<details open><summary>ไม่เห็นไอคอนบนจอรถ</summary><p>ตรวจที่ Android Auto › ปรับแต่ง Launcher ว่าเลือกแอพไว้ รีสตาร์ทมือถือ อัปเดต Android Auto แล้วต่อรถใหม่ ถ้ารุ่น car ยังไม่ขึ้น ให้ลองรุ่น parked</p></details>
+<details><summary>adb ขึ้น unauthorized หรือไม่เห็นเครื่อง</summary><p>ปลดล็อกมือถือแล้วแตะอนุญาต เปลี่ยนโหมด USB เป็นโอนไฟล์ หรือเปลี่ยนสายที่ส่งข้อมูลได้</p></details>
+<details><summary>กดโหลดแล้วขึ้น 404</summary><p>ยังไม่ได้ล็อกอิน GitHub ในเบราว์เซอร์นั้น ล็อกอินแล้วกดใหม่</p></details>
+<details><summary>แตะหน้าเว็บบนจอรถไม่ติด</summary><p>กดปุ่มโหมดเลื่อนที่ขอบจอหนึ่งครั้ง แล้วแตะใหม่</p></details>
+<details><summary>ล็อกอิน Google ไม่ได้</summary><p>Google มักไม่ยอมให้ล็อกอินในเบราว์เซอร์ที่ฝังในแอพ ให้ใช้แบบไม่ล็อกอิน หรือแชร์ลิงก์จากแอพ YouTube บนมือถือมาที่แอพนี้</p></details>
+</div></section></main>
+<script>
+{for(const b of document.querySelectorAll('.cmd button'))b.onclick=async()=>{const c=b.previousElementSibling;try{await navigator.clipboard.writeText(c.textContent);b.textContent='คัดลอกแล้ว'}catch{getSelection().selectAllChildren(c);b.textContent='เลือกไว้แล้ว'}setTimeout(()=>b.textContent='คัดลอก',1800)}}
+</script></body></html>

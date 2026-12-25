@@ -49,6 +49,7 @@ class BrowserActivity : Activity() {
             stage.applyEq()
             android.widget.Toast.makeText(this, "เสียง: ${next.name}", android.widget.Toast.LENGTH_SHORT).show()
         }
+        add(R.drawable.ic_dark, "หน้ามืด") { stage.setDark(true) }
         root.addView(rail, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.MATCH_PARENT))
         root.addView(stage, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
         // แถบปุ่มหลบให้ตอนเต็มจอ แตะวิดีโอด้วยปุ่มย้อนกลับของเครื่อง หรือปุ่มลอยเพื่อออก
@@ -62,8 +63,11 @@ class BrowserActivity : Activity() {
             setOnClickListener { stage.back() }
         }
         stage.onModeChanged = {
-            rail.visibility = if (stage.cinema) View.GONE else View.VISIBLE
-            exit.visibility = if (stage.cinema) View.VISIBLE else View.GONE
+            rail.visibility = if (stage.cinema || stage.dark) View.GONE else View.VISIBLE
+            exit.visibility = if (stage.cinema && !stage.dark) View.VISIBLE else View.GONE
+            @Suppress("DEPRECATION")
+            window.decorView.systemUiVisibility = if (!stage.dark) 0 else
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
         }
         val frame = FrameLayout(this)
         frame.addView(root)

@@ -22,11 +22,13 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import com.knightonnatasha.yt.Ui.addGap
 import com.knightonnatasha.yt.Ui.button
 import com.knightonnatasha.yt.Ui.column
+import com.knightonnatasha.yt.Ui.dp
 import com.knightonnatasha.yt.Ui.label
 import org.json.JSONObject
 
@@ -37,7 +39,7 @@ data class Playback(
 
 /**
  * พื้นที่แสดงผลทั้งหมด ใช้ร่วมกันทั้งจอรถ (วาดผ่าน VirtualDisplay) และ Activity
- * ชั้นจากล่างขึ้นบน: เว็บ → หน้าแรก → เต็มจอ → ข้อผิดพลาด → ม่านขณะขับ
+ * ชั้นจากล่างขึ้นบน: เว็บ → หน้าแรก → เต็มจอ → ข้อผิดพลาด → ม่านขณะขับ → หน้ามืด
  */
 @SuppressLint("ViewConstructor", "SetJavaScriptEnabled")
 class Stage(context: Context, private val store: Store) : FrameLayout(context) {
@@ -80,6 +82,40 @@ class Stage(context: Context, private val store: Store) : FrameLayout(context) {
         addView(context.label("จอดรถให้สนิท แล้วกดปุ่ม “จอดแล้ว เปิดภาพ”", 14f, Ui.MUTED))
     }
 
+    private val darkPlay = darkButton(R.drawable.ic_play, "เล่นหรือพัก") { togglePlay() }
+
+    /** หน้ามืด: จอดำสนิท เหลือปุ่มเล็กด้านล่าง ไม่มีภาพ จึงใช้ขณะรถวิ่งได้ */
+    private val darkView = LinearLayout(context).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+        setBackgroundColor(Color.BLACK)
+        isClickable = true
+        visibility = GONE
+        addView(darkButton(R.drawable.ic_back, "ออกจากหน้ามืด") { setDark(false) })
+        addView(darkButton(R.drawable.ic_previous, "ก่อนหน้า") { js(PageScripts.track(false)) })
+        addView(darkPlay)
+        addView(darkButton(R.drawable.ic_next, "ถัดไป") { js(PageScripts.track(true)) })
+    }
+    val dark get() = darkView.visibility == VISIBLE
+
+    private fun darkButton(icon: Int, name: String, onClick: () -> Unit) = ImageView(context).apply {
+        setImageResource(icon)
+        contentDescription = name
+        imageAlpha = 150
+        val p = context.dp(14)
+        setPadding(p, p, p, p) // ไอคอน 24dp ในพื้นที่แตะ 52dp
+        layoutParams = LinearLayout.LayoutParams(context.dp(52), context.dp(52)).apply {
+            setMargins(context.dp(8), 0, context.dp(8), context.dp(8))
+        }
+        setOnClickListener { onClick() }
+    }
+
+    fun setDark(on: Boolean) {
+        if (on == dark) return
+        darkView.visibility = if (on) VISIBLE else GONE
+        onModeChanged()
+    }
+
     private var destroyed = false
     private var lastSaved = 0L
     private val poll = object : Runnable {
@@ -103,6 +139,7 @@ class Stage(context: Context, private val store: Store) : FrameLayout(context) {
         for (v in listOf(home, fullscreen, error)) addView(v, LayoutParams(full))
         addView(progress, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         addView(cover, LayoutParams(full))
+        addView(darkView, LayoutParams(full))
         home.refresh()
         context.getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(network)
         main.postDelayed(poll, 1000)
@@ -111,6 +148,7 @@ class Stage(context: Context, private val store: Store) : FrameLayout(context) {
     // ---- คำสั่ง ----
 
     fun open(url: String) {
+        setDark(false)
         exitFullscreen()
         setCinema(false)
         error.visibility = GONE
@@ -133,6 +171,7 @@ class Stage(context: Context, private val store: Store) : FrameLayout(context) {
     /** คืน false เมื่อไม่มีอะไรให้ย้อนแล้ว */
     fun back(): Boolean {
         when {
+            dark -> setDark(false)
             atHome -> return false
             fullscreen.visibility == VISIBLE -> exitFullscreen()
             cinema -> setCinema(false)
@@ -148,7 +187,10 @@ class Stage(context: Context, private val store: Store) : FrameLayout(context) {
     fun seekBy(seconds: Int) = js(PageScripts.seekBy(seconds))
     fun seekTo(seconds: Double) = js(PageScripts.seekTo(seconds))
     fun applyEq() = js(PageScripts.eq(store.eq))
-    fun setHomeInsets(l: Int, t: Int, r: Int, b: Int) = home.setInsets(l, t, r, b)
+    fun setHomeInsets(l: Int, t: Int, r: Int, b: Int) {
+        home.setInsets(l, t, r, b)
+        darkView.setPadding(l, t, r, b)
+    }
 
     fun toggleCinema() = setCinema(!cinema)
 
@@ -167,15 +209,15 @@ class Stage(context: Context, private val store: Store) : FrameLayout(context) {
     // ---- นิ้วจากจอรถ (Car App Library ส่งมาเป็นพิกัด/ระยะ ไม่ใช่ MotionEvent) ----
 
     fun tap(x: Float, y: Float) {
-        if (covered) return
-        if (cinema && fullscreen.visibility != VISIBLE) { togglePlay(); return }
+        if (covered && !dark) return
+        if (cinema && !dark && fullscreen.visibility != VISIBLE) { togglePlay(); return }
         val down = SystemClock.uptimeMillis()
         touch(down, down, MotionEvent.ACTION_DOWN, x, y)
         main.postDelayed({ if (!destroyed) touch(down, SystemClock.uptimeMillis(), MotionEvent.ACTION_UP, x, y) }, 60)
     }
 
     fun scroll(dx: Float, dy: Float, smooth: Boolean = false) {
-        if (covered) return
+        if (covered || dark) return
         when {
             atHome -> if (smooth) home.smoothScrollBy(0, dy.toInt()) else home.scrollBy(0, dy.toInt())
             cinema || fullscreen.visibility == VISIBLE -> Unit
@@ -209,6 +251,7 @@ class Stage(context: Context, private val store: Store) : FrameLayout(context) {
                 o.optString("title"), o.optString("artist"),
             )
             coverTitle.text = playback.title
+            darkPlay.setImageResource(if (playback.playing) R.drawable.ic_pause else R.drawable.ic_play)
             if (cinema) {
                 // เว็บแบบหน้าเดียวเปลี่ยนวิดีโอโดยไม่โหลดหน้าใหม่ จึงใส่ซ้ำ และปิดเองเมื่อไม่มีวิดีโอ
                 if (playback.has) js(PageScripts.CINEMA_ON) else setCinema(false)

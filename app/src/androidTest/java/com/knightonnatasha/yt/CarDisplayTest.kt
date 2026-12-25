@@ -128,6 +128,19 @@ class CarDisplayTest {
         save("covered")
         assertPlayingOn("เสียงเล่นต่อหลังม่าน")
 
+        // หน้ามืดขณะรถวิ่ง: จอดำ เสียงต่อ ปุ่มเล็กล่างจอทำงาน (ปุ่ม 52dp เว้นข้างละ 8dp รวม 4 ปุ่ม)
+        onMain { car.stage!!.setDark(true) }
+        waitFor("จอดำ") { near(frame().getPixel(400, 200), 0, 0, 0) && near(frame().getPixel(20, 470), 0, 0, 0) }
+        save("dark")
+        assertPlayingOn("เสียงเล่นต่อในหน้ามืด")
+        onMain { car.stage!!.tap(434f, 446f) }
+        waitFor("ปุ่มพักในหน้ามืด") { onMain { !car.stage!!.playback.playing } }
+        onMain { car.stage!!.tap(434f, 446f) }
+        waitFor("ปุ่มเล่นในหน้ามืด") { onMain { car.stage!!.playback.playing } }
+        onMain { car.stage!!.tap(298f, 446f) }
+        waitFor("ปุ่มย้อนกลับออกจากหน้ามืด") { onMain { !car.stage!!.dark } }
+        waitFor("ออกแล้วยังบังภาพขณะขับ") { near(frame().getPixel(100, 50), 11, 18, 32) }
+
         // ผู้ใช้สลับไปแผนที่: Surface หาย แต่เสียงต้องไม่หยุด
         onMain { car.detach() }
         SystemClock.sleep(3000)
@@ -161,6 +174,12 @@ class CarDisplayTest {
         onMain { car.stage!!.toggleCinema() }
         SystemClock.sleep(4_000)
         save("youtube-cinema")
+        onMain { car.stage!!.setDark(true) }
+        val before = onMain { car.stage!!.playback.title }
+        SystemClock.sleep(500)
+        onMain { car.stage!!.tap(502f, 446f) }
+        SystemClock.sleep(9_000)
+        Log.i("KNTEST", "youtube next: $before -> " + onMain { car.stage!!.playback })
         Log.i("KNTEST", "youtube with eq $a -> " + onMain { car.stage!!.playback })
     }
 
