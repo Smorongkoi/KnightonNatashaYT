@@ -119,6 +119,10 @@ class MainActivity : Activity() {
 
         section("เว็บไซต์")
         content.addGap(button("เปิดบนมือถือ") { browse(null) }, 4)
+        content.addGap(button("กดข้ามโฆษณาให้อัตโนมัติ: ${if (store.autoSkipAds) "เปิด" else "ปิด"}") {
+            store.autoSkipAds = !store.autoSkipAds
+            render()
+        }, 8)
     }
 
     private fun section(title: String) = content.addGap(label(title, 14f, Ui.ACCENT, true), 24)

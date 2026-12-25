@@ -41,6 +41,11 @@ class Store(context: Context) {
         get() = EqSettings.decode(prefs.getString("eq", null))
         set(v) = prefs.edit().putString("eq", v.encode()).apply()
 
+    /** กดปุ่ม "ข้าม" ของโฆษณา YouTube ให้เมื่อปุ่มขึ้น */
+    var autoSkipAds: Boolean
+        get() = prefs.getBoolean("skip_ads", true)
+        set(v) = prefs.edit().putBoolean("skip_ads", v).apply()
+
     companion object {
         const val MAX = 100
         val DEFAULTS = listOf(

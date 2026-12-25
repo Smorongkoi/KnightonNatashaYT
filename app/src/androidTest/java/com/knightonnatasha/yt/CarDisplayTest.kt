@@ -81,7 +81,9 @@ class CarDisplayTest {
         val html = """<!doctype html><meta name=viewport content="width=device-width"><title>T</title>
             <body style="margin:0;height:3000px;background:#fff" onclick="document.body.style.background='#0f0'">
             <div style="transform:translateX(0)"><video id=v loop playsinline style="width:200px;height:100px"
-              src="data:video/mp4;base64,$mp4"></video></div>"""
+              src="data:video/mp4;base64,$mp4"></video></div>
+            <button id=s class="ytp-skip-ad-button" style="display:none;position:absolute;right:0;top:0"
+              onclick="event.stopPropagation();this.remove();document.title='SKIPPED'">ข้าม</button>"""
         val body = html.toByteArray()
         val server = ServerSocket(0, 5, InetAddress.getByName("127.0.0.1"))
         thread(isDaemon = true) {
@@ -121,6 +123,17 @@ class CarDisplayTest {
         // วิดีโอ 2:1 บนจอ 800x480 เต็มความกว้าง จุดกลางล่างของจอต้องเป็นสีแดง
         waitFor("เต็มจอ") { near(frame().getPixel(700, 400), 255, 0, 0) }
         save("cinema")
+
+        // โฆษณา: ปุ่มที่ยังไม่แสดงต้องไม่ถูกกด ปิดค่าไว้ก็ต้องไม่กด เปิดแล้วต้องกดให้แม้อยู่เต็มจอ
+        val store = Store(ctx)
+        SystemClock.sleep(2500)
+        assertEquals("T", onMain { car.stage!!.playback.title })
+        store.autoSkipAds = false
+        onMain { car.stage!!.runForTest("document.getElementById('s').style.display='block'") }
+        SystemClock.sleep(2500)
+        assertEquals("T", onMain { car.stage!!.playback.title })
+        store.autoSkipAds = true
+        waitFor("กดข้ามโฆษณาให้") { onMain { car.stage!!.playback.title == "SKIPPED" } }
 
         // จอคู่: มือถือจอจัตุรัสต้องเห็นวิดีโอเดียวกันตรงกลาง มีขอบดำบนล่าง
         val phone = ImageReader.newInstance(480, 480, PixelFormat.RGBA_8888, 3)

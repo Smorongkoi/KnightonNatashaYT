@@ -184,6 +184,7 @@ class Stage(context: Context, private val store: Store) : FrameLayout(context) {
     }
 
     internal fun debugVideo(result: (String) -> Unit) = web.evaluateJavascript(PageScripts.DIAGNOSE, result)
+    internal fun runForTest(script: String) = js(script)
     fun play() = js(PageScripts.PLAY)
     fun pause() = js(PageScripts.PAUSE)
     fun togglePlay() = if (playback.playing) pause() else play()
@@ -257,6 +258,7 @@ class Stage(context: Context, private val store: Store) : FrameLayout(context) {
 
     private fun pollPage() {
         val page = web
+        if (store.autoSkipAds) js(PageScripts.SKIP_AD)
         page.evaluateJavascript(PageScripts.STATE) { raw ->
             if (destroyed || page !== web) return@evaluateJavascript
             val o = runCatching { JSONObject(raw) }.getOrNull()

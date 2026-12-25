@@ -34,6 +34,15 @@ object PageScripts {
         "var v=pick(); if(v){v.muted=false; var p=v.play(); if(p&&p.catch)p.catch(function(){});} return !!v;")
     val PAUSE = run("document.querySelectorAll('video,audio').forEach(function(v){v.pause();}); return true;")
 
+    /**
+     * กดปุ่ม "ข้าม" ของ YouTube เมื่อเว็บแสดงให้กดได้แล้วเท่านั้น
+     * ไม่บล็อก ไม่เร่ง และไม่ข้ามโฆษณาที่ YouTube ไม่ให้ข้าม
+     */
+    val SKIP_AD = run("""
+        var b=document.querySelectorAll('.ytp-skip-ad-button,.ytp-ad-skip-button-modern,.ytp-ad-skip-button');
+        for(var i=0;i<b.length;i++) if(b[i].getClientRects().length&&!b[i].disabled){b[i].click(); return true;}
+        return false;""")
+
     fun seekBy(seconds: Int) = run(
         "var v=pick(); if(v){var e=isFinite(v.duration)?v.duration:1e9; v.currentTime=Math.max(0,Math.min(e,v.currentTime+($seconds)));} return !!v;")
 
