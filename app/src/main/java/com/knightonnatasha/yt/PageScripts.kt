@@ -16,7 +16,9 @@ object PageScripts {
         var v=pick(); if(!v) return {has:false};
         var m=navigator.mediaSession&&navigator.mediaSession.metadata;
         var d=isFinite(v.duration)?v.duration:0;
-        return {has:true,playing:!v.paused&&!v.ended,pos:v.currentTime||0,dur:d||0,
+        var mp=document.getElementById('movie_player');
+        var cued=location.pathname==='/watch'&&!!mp&&!!mp.getPlayerState&&mp.getPlayerState()===5;
+        return {has:true,cued:cued,url:location.href,playing:!v.paused&&!v.ended&&!!v.currentSrc,pos:v.currentTime||0,dur:d||0,
           title:(m&&m.title)||document.title||'',artist:(m&&m.artist)||''};""")
 
     /** สำหรับชุดทดสอบ: เหตุผลที่วิดีโอไม่เดิน */
@@ -26,7 +28,10 @@ object PageScripts {
         return {ready:v&&v.readyState,net:v&&v.networkState,err:v&&v.error&&v.error.message,src:v&&String(v.currentSrc).slice(0,30),
           state:mp&&mp.getPlayerState&&mp.getPlayerState(),msg:e&&e.innerText};""")
 
-    val PLAY = run("var v=pick(); if(v){v.muted=false; var p=v.play(); if(p&&p.catch)p.catch(function(){});} return !!v;")
+    /** YouTube อาจเตรียมคลิปไว้โดยแท็กวิดีโอยังว่าง ต้องสั่งผ่านตัวเล่นของเว็บ */
+    val PLAY = run("var mp=document.getElementById('movie_player'); " +
+        "if(location.pathname==='/watch'&&mp&&mp.playVideo){if(mp.unMute)mp.unMute(); mp.playVideo(); return true;} " +
+        "var v=pick(); if(v){v.muted=false; var p=v.play(); if(p&&p.catch)p.catch(function(){});} return !!v;")
     val PAUSE = run("document.querySelectorAll('video,audio').forEach(function(v){v.pause();}); return true;")
 
     fun seekBy(seconds: Int) = run(

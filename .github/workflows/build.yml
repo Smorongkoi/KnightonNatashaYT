@@ -22,6 +22,12 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.9" }
+      - uses: actions/cache@v4
+        with: { path: ~/.m2/repository, key: robolectric-4.14.1-sdk34 }
+      - name: Fetch Robolectric's Android jar
+        run: |
+          mvn -q -B dependency:get -Dtransitive=false -Dartifact=org.robolectric:android-all-instrumented:14-robolectric-10818077-i7 ||
+            mvn -q -B dependency:get -Dtransitive=false -Dartifact=org.robolectric:android-all-instrumented:14-robolectric-10818077-i7
       - name: Unit tests
         run: gradle testCarDebugUnitTest testParkedDebugUnitTest --stacktrace
       - if: failure()

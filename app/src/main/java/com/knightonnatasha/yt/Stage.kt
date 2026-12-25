@@ -118,6 +118,7 @@ class Stage(context: Context, private val store: Store) : FrameLayout(context) {
 
     private var destroyed = false
     private var lastSaved = 0L
+    private var autoStarted: String? = null
     private val poll = object : Runnable {
         override fun run() {
             if (destroyed) return
@@ -149,6 +150,7 @@ class Stage(context: Context, private val store: Store) : FrameLayout(context) {
 
     fun open(url: String) {
         setDark(false)
+        autoStarted = null
         exitFullscreen()
         setCinema(false)
         error.visibility = GONE
@@ -251,6 +253,11 @@ class Stage(context: Context, private val store: Store) : FrameLayout(context) {
                 true, o.optBoolean("playing"), o.optDouble("pos", 0.0), o.optDouble("dur", 0.0),
                 o.optString("title"), o.optString("artist"),
             )
+            // เริ่มคลิปที่ YouTube เตรียมไว้ให้เอง ลิงก์ละครั้งเดียว จะได้ไม่ฝืนคนที่กดพัก
+            if (o != null && o.optBoolean("cued") && !atHome && autoStarted != o.optString("url")) {
+                autoStarted = o.optString("url")
+                play()
+            }
             coverTitle.text = playback.title
             darkPlay.setImageResource(if (playback.playing) R.drawable.ic_pause else R.drawable.ic_play)
             if (cinema) {
