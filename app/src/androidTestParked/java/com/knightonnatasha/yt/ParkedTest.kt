@@ -2,7 +2,6 @@ package com.knightonnatasha.yt
 
 import android.accessibilityservice.AccessibilityService
 import android.app.ActivityManager
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.PixelFormat
@@ -58,8 +57,11 @@ class ParkedTest {
         red(b.copy(Bitmap.Config.ARGB_8888, false).getPixel(b.width / 2, b.height / 2))
     } == true
 
-    private fun openCar() = ins.startActivitySync(
-        Intent(ctx, CarActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    /** ใช้ am start เพราะครั้งที่สองเป็นการเรียกหน้าเดิมกลับมา ซึ่ง startActivitySync รอไม่เจอ */
+    private fun openCar() = ins.uiAutomation
+        .executeShellCommand("am start -W -n ${ctx.packageName}/${CarActivity::class.java.name}").use { fd ->
+            java.io.FileInputStream(fd.fileDescriptor).use { it.readBytes() }
+        }
 
     private fun assertPlayingOn(what: String) {
         val a = onMain { ParkedSession.current!!.stage!!.playback }
