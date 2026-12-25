@@ -1,0 +1,9 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+# กุญแจเซ็นแอพ ห้ามขึ้น GitHub
+signing/
+*.p12
+*.jks

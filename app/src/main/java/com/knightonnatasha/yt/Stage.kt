@@ -1,0 +1,320 @@
+package com.knightonnatasha.yt
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.net.ConnectivityManager
+import android.net.Network
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.view.Gravity
+import android.view.InputDevice
+import android.view.MotionEvent
+import android.view.View
+import android.webkit.CookieManager
+import android.webkit.PermissionRequest
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ProgressBar
+import com.knightonnatasha.yt.Ui.addGap
+import com.knightonnatasha.yt.Ui.button
+import com.knightonnatasha.yt.Ui.column
+import com.knightonnatasha.yt.Ui.label
+import org.json.JSONObject
+
+data class Playback(
+    val has: Boolean = false, val playing: Boolean = false, val pos: Double = 0.0, val dur: Double = 0.0,
+    val title: String = "", val artist: String = "",
+)
+
+/**
+ * พื้นที่แสดงผลทั้งหมด ใช้ร่วมกันทั้งจอรถ (วาดผ่าน VirtualDisplay) และ Activity
+ * ชั้นจากล่างขึ้นบน: เว็บ → หน้าแรก → เต็มจอ → ข้อผิดพลาด → ม่านขณะขับ
+ */
+@SuppressLint("ViewConstructor", "SetJavaScriptEnabled")
+class Stage(context: Context, private val store: Store) : FrameLayout(context) {
+    var onPlayback: (Playback) -> Unit = {}
+    /** หน้าแรก / โหมดเต็มจอเปลี่ยน */
+    var onModeChanged: () -> Unit = {}
+
+    var playback = Playback()
+        private set
+    var cinema = false
+        private set
+    val atHome get() = home.visibility == View.VISIBLE
+    var covered = false
+        private set
+
+    private val main = Handler(Looper.getMainLooper())
+    private var web: WebView = createWeb()
+    private val home = HomeView(context, store, ::open)
+    private val fullscreen = FrameLayout(context).apply { setBackgroundColor(Color.BLACK); visibility = GONE }
+    private var fullscreenCallback: WebChromeClient.CustomViewCallback? = null
+    private val progress = ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal).apply { visibility = GONE }
+    private val error = context.column(24).apply {
+        gravity = Gravity.CENTER
+        setBackgroundColor(Ui.BG)
+        isClickable = true
+        visibility = GONE
+        addGap(context.label("โหลดหน้านี้ไม่ได้", 22f, bold = true).apply { gravity = Gravity.CENTER })
+        addGap(context.label("จะลองใหม่ให้เองเมื่ออินเทอร์เน็ตกลับมา", 16f, Ui.MUTED).apply { gravity = Gravity.CENTER }, 6)
+        addGap(context.button("ลองใหม่", true) { retry() }, 16)
+    }
+    private val coverTitle = context.label("", 20f, bold = true).apply { gravity = Gravity.CENTER; maxLines = 2 }
+    private val cover = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER
+        setBackgroundColor(Ui.BG)
+        isClickable = true // กันการแตะทะลุ
+        visibility = GONE
+        addView(context.label("ซ่อนภาพไว้ ฟังเสียงได้ตามปกติ", 16f, Ui.ACCENT))
+        addView(coverTitle)
+        addView(context.label("จอดรถให้สนิท แล้วกดปุ่ม “จอดแล้ว เปิดภาพ”", 14f, Ui.MUTED))
+    }
+
+    private var destroyed = false
+    private var lastSaved = 0L
+    private val poll = object : Runnable {
+        override fun run() {
+            if (destroyed) return
+            pollPage()
+            main.postDelayed(this, 1000)
+        }
+    }
+
+    private val network = object : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(n: Network) {
+            main.post { if (!destroyed && error.visibility == VISIBLE) retry() }
+        }
+    }
+
+    init {
+        setBackgroundColor(Color.BLACK)
+        val full = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
+        addView(web, full)
+        for (v in listOf(home, fullscreen, error)) addView(v, LayoutParams(full))
+        addView(progress, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        addView(cover, LayoutParams(full))
+        home.refresh()
+        context.getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(network)
+        main.postDelayed(poll, 1000)
+    }
+
+    // ---- คำสั่ง ----
+
+    fun open(url: String) {
+        exitFullscreen()
+        setCinema(false)
+        error.visibility = GONE
+        home.visibility = GONE
+        web.onResume()
+        web.loadUrl(url)
+        onModeChanged()
+    }
+
+    fun showHome() {
+        exitFullscreen()
+        setCinema(false)
+        error.visibility = GONE
+        pause()
+        home.refresh()
+        home.visibility = VISIBLE
+        onModeChanged()
+    }
+
+    /** คืน false เมื่อไม่มีอะไรให้ย้อนแล้ว */
+    fun back(): Boolean {
+        when {
+            atHome -> return false
+            fullscreen.visibility == VISIBLE -> exitFullscreen()
+            cinema -> setCinema(false)
+            web.canGoBack() -> { error.visibility = GONE; web.goBack() }
+            else -> showHome()
+        }
+        return true
+    }
+
+    fun play() = js(PageScripts.PLAY)
+    fun pause() = js(PageScripts.PAUSE)
+    fun togglePlay() = if (playback.playing) pause() else play()
+    fun seekBy(seconds: Int) = js(PageScripts.seekBy(seconds))
+    fun seekTo(seconds: Double) = js(PageScripts.seekTo(seconds))
+    fun applyEq() = js(PageScripts.eq(store.eq))
+    fun setHomeInsets(l: Int, t: Int, r: Int, b: Int) = home.setInsets(l, t, r, b)
+
+    fun toggleCinema() = setCinema(!cinema)
+
+    private fun setCinema(on: Boolean) {
+        if (on == cinema) return
+        cinema = on
+        js(if (on) PageScripts.CINEMA_ON else PageScripts.CINEMA_OFF)
+        onModeChanged()
+    }
+
+    fun setCovered(value: Boolean) {
+        covered = value
+        cover.visibility = if (value) VISIBLE else GONE
+    }
+
+    // ---- นิ้วจากจอรถ (Car App Library ส่งมาเป็นพิกัด/ระยะ ไม่ใช่ MotionEvent) ----
+
+    fun tap(x: Float, y: Float) {
+        if (covered) return
+        if (cinema && fullscreen.visibility != VISIBLE) { togglePlay(); return }
+        val down = SystemClock.uptimeMillis()
+        touch(down, down, MotionEvent.ACTION_DOWN, x, y)
+        main.postDelayed({ if (!destroyed) touch(down, SystemClock.uptimeMillis(), MotionEvent.ACTION_UP, x, y) }, 60)
+    }
+
+    fun scroll(dx: Float, dy: Float, smooth: Boolean = false) {
+        if (covered) return
+        when {
+            atHome -> if (smooth) home.smoothScrollBy(0, dy.toInt()) else home.scrollBy(0, dy.toInt())
+            cinema || fullscreen.visibility == VISIBLE -> Unit
+            else -> js(PageScripts.scroll(dx, dy, smooth))
+        }
+    }
+
+    private fun touch(down: Long, at: Long, action: Int, x: Float, y: Float) {
+        val e = MotionEvent.obtain(down, at, action, x, y, 0)
+        e.source = InputDevice.SOURCE_TOUCHSCREEN
+        dispatchTouchEvent(e)
+        e.recycle()
+    }
+
+    // ---- ภายใน ----
+
+    private fun js(script: String) = web.evaluateJavascript(script, null)
+
+    private fun retry() {
+        error.visibility = GONE
+        web.reload()
+    }
+
+    private fun pollPage() {
+        val page = web
+        page.evaluateJavascript(PageScripts.STATE) { raw ->
+            if (destroyed || page !== web) return@evaluateJavascript
+            val o = runCatching { JSONObject(raw) }.getOrNull()
+            playback = if (o == null || !o.optBoolean("has")) Playback() else Playback(
+                true, o.optBoolean("playing"), o.optDouble("pos", 0.0), o.optDouble("dur", 0.0),
+                o.optString("title"), o.optString("artist"),
+            )
+            coverTitle.text = playback.title
+            if (cinema) {
+                // เว็บแบบหน้าเดียวเปลี่ยนวิดีโอโดยไม่โหลดหน้าใหม่ จึงใส่ซ้ำ และปิดเองเมื่อไม่มีวิดีโอ
+                if (playback.has) js(PageScripts.CINEMA_ON) else setCinema(false)
+            }
+            if (playback.playing) {
+                applyEq()
+                remember(5000)
+            }
+            onPlayback(playback)
+        }
+    }
+
+    private fun remember(everyMs: Long) {
+        val t = SystemClock.elapsedRealtime()
+        val url = web.url ?: return
+        if (t - lastSaved < everyMs || !url.startsWith("https://") || playback.title.isBlank()) return
+        lastSaved = t
+        store.watched = Watched(playback.title.removeSuffix(" - YouTube"), url, playback.pos.toInt())
+    }
+
+    private fun exitFullscreen() {
+        if (fullscreen.visibility != VISIBLE) return
+        fullscreen.visibility = GONE
+        fullscreen.removeAllViews()
+        fullscreenCallback?.onCustomViewHidden()
+        fullscreenCallback = null
+    }
+
+    private fun createWeb() = WebView(context).apply {
+        setBackgroundColor(Color.BLACK)
+        settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            mediaPlaybackRequiresUserGesture = false
+            useWideViewPort = true
+            loadWithOverviewMode = true
+            allowFileAccess = false
+            allowContentAccess = false
+            setGeolocationEnabled(false)
+        }
+        webViewClient = Client()
+        webChromeClient = Chrome()
+    }
+
+    private inner class Client : WebViewClient() {
+        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+            // ไม่ให้เว็บเด้งไปเปิดแอพอื่น (intent:, vnd.youtube:, market:)
+            val scheme = request.url.scheme?.lowercase()
+            return scheme != "https" && scheme != "http"
+        }
+
+        override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+            error.visibility = GONE
+        }
+
+        override fun onReceivedError(view: WebView, request: WebResourceRequest, e: WebResourceError) {
+            if (request.isForMainFrame && !atHome) error.visibility = VISIBLE
+        }
+
+        /** ตัวแสดงเว็บล่ม: สร้างใหม่ แทนที่จะปล่อยให้แอพดับทั้งตัว */
+        override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+            if (destroyed) return true
+            val url = view.url
+            removeView(view)
+            view.destroy()
+            cinema = false
+            exitFullscreen()
+            web = createWeb()
+            addView(web, 0, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+            if (!atHome && url != null) web.loadUrl(url)
+            onModeChanged()
+            return true
+        }
+    }
+
+    private inner class Chrome : WebChromeClient() {
+        override fun onProgressChanged(view: WebView, value: Int) {
+            progress.progress = value
+            progress.visibility = if (value in 1..99 && !atHome) VISIBLE else GONE
+        }
+
+        override fun onShowCustomView(view: View, callback: CustomViewCallback) {
+            exitFullscreen()
+            fullscreenCallback = callback
+            fullscreen.addView(view, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+            fullscreen.visibility = VISIBLE
+        }
+
+        override fun onHideCustomView() = exitFullscreen()
+
+        /** ให้เฉพาะการถอดรหัสวิดีโอลิขสิทธิ์ ไม่ให้กล้องหรือไมค์ */
+        override fun onPermissionRequest(request: PermissionRequest) {
+            val drm = PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID
+            if (request.origin.scheme == "https" && drm in request.resources) request.grant(arrayOf(drm)) else request.deny()
+        }
+    }
+
+    fun destroy() {
+        if (destroyed) return
+        remember(0)
+        destroyed = true
+        main.removeCallbacksAndMessages(null)
+        runCatching { context.getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(network) }
+        exitFullscreen()
+        CookieManager.getInstance().flush()
+        removeView(web)
+        web.destroy()
+    }
+}
