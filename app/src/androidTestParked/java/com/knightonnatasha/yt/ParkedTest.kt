@@ -18,7 +18,7 @@ import java.net.InetAddress
 import java.net.ServerSocket
 import kotlin.concurrent.thread
 
-/** จำลองลำดับจริงบนรถ: จอดดูสองจอ → รถวิ่ง Android Auto ปิดหน้า → จอดแล้วเปิดใหม่ → ปิดแอพ */
+/** จำลองลำดับจริงบนรถ: จอดดูสองจอ → รถวิ่ง Android Auto ปิดหน้าบนจอรถ มือถือดูต่อ → จอดแล้วเปิดใหม่ → ปิดแอพ */
 @RunWith(AndroidJUnit4::class)
 class ParkedTest {
     private val ins = InstrumentationRegistry.getInstrumentation()
@@ -87,19 +87,26 @@ class ParkedTest {
         save("parked-car", ins.uiAutomation.takeScreenshot()); save("parked-phone", last)
         assertTrue("บริการเล่นเสียงต้องทำงานอยู่", foreground())
 
-        // รถวิ่ง: หน้าบนจอรถถูกปิด ภาพบนมือถือต้องหาย เสียงต้องเล่นต่อ
+        // รถวิ่ง: หน้าบนจอรถถูกปิด จอรถต้องไม่มีภาพของเรา เสียงเล่นต่อ และมือถือของผู้โดยสารยังได้ภาพสด
         ins.uiAutomation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
-        waitFor("ภาพบนมือถือถูกซ่อน", 5000) { !phoneRed() }
-        save("parked-driving", last)
-        assertTrue(onMain { ParkedSession.current!!.stage!!.covered })
+        waitFor("จอรถไม่มีภาพของเราแล้ว", 10_000) { onMain { !ParkedSession.current!!.onCar } }
         SystemClock.sleep(15_000)
         assertPlayingOn("เสียงเล่นต่อหลังปิดหน้า")
-        assertFalse("ภาพต้องไม่กลับมาเอง", phoneRed())
+        assertFalse(onMain { ParkedSession.current!!.onCar })
+        onMain { ParkedSession.current!!.stage!!.setDark(true) }
+        waitFor("มือถือได้ภาพสด: หน้ามืด") { !phoneRed() }
+        onMain { ParkedSession.current!!.stage!!.setDark(false) }
+        waitFor("มือถือได้ภาพสด: วิดีโอ") { phoneRed() }
+        save("parked-driving", last)
+        // ปุ่มย้อนกลับของมือถือออกจากเต็มจอได้
+        assertTrue(onMain { CarLink.current!!.backFromPhone() })
+        waitFor("ออกจากเต็มจอจากมือถือ") { onMain { !ParkedSession.current!!.stage!!.cinema } }
+        onMain { ParkedSession.current!!.stage!!.toggleCinema() }
 
         // จอดแล้วเปิดใหม่: เล่นต่อจากเดิม ไม่โหลดใหม่
         openCar()
         waitFor("ภาพกลับมาบนจอรถ") { carRed() }
-        waitFor("ภาพกลับมาบนมือถือ") { phoneRed() }
+        waitFor("มือถือยังมีภาพ") { phoneRed() }
         assertPlayingOn("ยังเล่นอยู่")
 
         onMain { ParkedSession.current!!.close() }

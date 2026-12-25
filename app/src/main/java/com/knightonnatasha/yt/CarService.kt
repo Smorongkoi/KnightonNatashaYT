@@ -141,6 +141,7 @@ class CarSession : Session(), CarController, CarScreen, DefaultLifecycleObserver
     override fun showOnPhone(surface: android.view.Surface, w: Int, h: Int) = display.showOnPhone(surface, w, h)
     override fun hideFromPhone() = display.hideFromPhone()
     override fun touchFromPhone(e: android.view.MotionEvent) { display.stage?.touchFromPhone(e) }
+    override fun backFromPhone() = display.stage?.back() == true
 
     override fun onCarConfigurationChanged(newConfiguration: Configuration) = Unit
 

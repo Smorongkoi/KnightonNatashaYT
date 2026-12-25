@@ -12,6 +12,8 @@ interface CarScreen {
     fun showOnPhone(surface: Surface, w: Int, h: Int)
     fun hideFromPhone()
     fun touchFromPhone(e: MotionEvent)
+    /** ปุ่มย้อนกลับของมือถือ คืน false เมื่อไม่มีอะไรให้ย้อนแล้ว */
+    fun backFromPhone(): Boolean
 }
 
 /** จอรถที่เชื่อมต่ออยู่ ใช้บน main thread เท่านั้น */

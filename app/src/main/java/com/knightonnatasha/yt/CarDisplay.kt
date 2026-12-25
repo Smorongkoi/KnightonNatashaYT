@@ -63,6 +63,7 @@ class CarDisplay(private val context: Context, private val store: Store) {
     }
 
     val size get() = if (stage == null) null else width to height
+    val hasCar get() = car != null
 
     fun detach() {
         car = null

@@ -12,7 +12,8 @@ import androidx.lifecycle.Observer
 
 /**
  * ตัวเล่นของรุ่น parked อยู่นอก Activity จึงเล่นเสียงต่อได้เมื่อ Android Auto ปิดหน้าจอตอนรถวิ่ง
- * Android Auto เปิด [CarActivity] ให้เฉพาะตอนจอด: หน้านั้นไม่อยู่ข้างหน้าเมื่อไหร่ ม่านจะบังภาพทั้งสองจอทันที
+ * Android Auto เปิด [CarActivity] ให้เฉพาะตอนจอด และปิดเองเมื่อรถวิ่ง จอรถจึงไม่มีภาพของเรา
+ * มือถือที่ผู้โดยสารถืออยู่ยังได้ภาพต่อ เหมือนเปิดแอพวิดีโอบนมือถือตามปกติ
  */
 class ParkedSession private constructor(private val context: Context) : CarScreen {
     private val store = Store(context)
@@ -21,7 +22,6 @@ class ParkedSession private constructor(private val context: Context) : CarScree
     val stage get() = display.stage
     var onModeChanged: () -> Unit = {}
     var onClosed: () -> Unit = {}
-    private var visible = false
     private var wasConnected = false
 
     private val connection = CarConnection(context).type
@@ -41,7 +41,6 @@ class ParkedSession private constructor(private val context: Context) : CarScree
     fun attach(surface: Surface, w: Int, h: Int, dpi: Int) {
         if (display.attach(surface, w, h, dpi)) {
             stage?.let { s ->
-                s.setCovered(!visible)
                 s.onModeChanged = { onModeChanged() }
                 s.onPlayback = { media.update(it) }
             }
@@ -51,10 +50,8 @@ class ParkedSession private constructor(private val context: Context) : CarScree
 
     fun detach(surface: Surface) = display.detach(surface)
 
-    fun setVisible(value: Boolean) {
-        visible = value
-        stage?.setCovered(!value)
-    }
+    /** จอรถกำลังแสดงภาพของเราอยู่ */
+    val onCar get() = display.hasCar
 
     override val screenSize get() = display.size
     override fun open(url: String) { stage?.open(url) }
@@ -65,6 +62,7 @@ class ParkedSession private constructor(private val context: Context) : CarScree
     override fun showOnPhone(surface: Surface, w: Int, h: Int) = display.showOnPhone(surface, w, h)
     override fun hideFromPhone() = display.hideFromPhone()
     override fun touchFromPhone(e: MotionEvent) { stage?.touchFromPhone(e) }
+    override fun backFromPhone() = stage?.back() == true
 
     fun close() {
         if (current !== this) return

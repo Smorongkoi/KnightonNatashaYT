@@ -35,13 +35,6 @@ class CarActivity : Activity(), SurfaceHolder.Callback {
         session.onModeChanged = frame::refresh
         session.onClosed = ::finish
         startForegroundService(Intent(this, PlayService::class.java))
-        session.setVisible(true)
-    }
-
-    /** ไม่รอ onStop เพื่อให้ภาพบนมือถือหายทันทีที่ Android Auto เริ่มปิดหน้านี้ */
-    override fun onPause() {
-        session.setVisible(false)
-        super.onPause()
     }
 
     override fun onDestroy() {

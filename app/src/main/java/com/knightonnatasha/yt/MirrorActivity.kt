@@ -11,7 +11,7 @@ import android.view.WindowManager
 
 /**
  * จอคู่: มือถือแสดงภาพเดียวกับจอรถ และแตะควบคุมจากมือถือได้
- * ม่านขณะรถวิ่งอยู่ในภาพต้นทาง จึงซ่อนทั้งสองจอพร้อมกัน
+ * รุ่น car: ม่านขณะรถวิ่งอยู่ในภาพต้นทาง จึงซ่อนทั้งสองจอ  รุ่น parked: จอรถถูก Android Auto ปิด มือถือของผู้โดยสารยังได้ภาพ
  */
 class MirrorActivity : Activity(), SurfaceHolder.Callback {
     private val onSession: () -> Unit = { if (CarLink.current == null) finish() }
@@ -46,6 +46,12 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback {
         CarLink.current?.showOnPhone(holder.surface, width, height)
     }
     override fun surfaceDestroyed(holder: SurfaceHolder) { CarLink.current?.hideFromPhone() }
+
+    /** ย้อนในหน้าที่ดูอยู่ก่อน (ออกจากเต็มจอ ย้อนหน้าเว็บ) ถึงหน้าแรกแล้วจึงปิดจอคู่ */
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (CarLink.current?.backFromPhone() != true) finish()
+    }
 
     override fun onDestroy() {
         CarLink.listeners -= onSession
