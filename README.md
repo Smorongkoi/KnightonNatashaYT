@@ -11,27 +11,28 @@
 | มือถือ | Android 9 ขึ้นไป | Android 15 ขึ้นไป |
 | ภาพตอนจอด | ได้ | ได้ |
 | เสียงต่อตอนขับหรือเปิดแผนที่ | ได้ | ไม่ได้ (หยุดเมื่อแอพถูกซ่อน) |
-| วิธีให้ขึ้นจอรถ | กด "ติดตั้งให้ขึ้นจอรถ" ในแอพ หรือลงผ่านคอมด้วย `install.ps1` | เปิด "แหล่งที่ไม่รู้จัก" ใน Android Auto |
+| วิธีให้ขึ้นจอรถ | ติดตั้งผ่านคอมด้วย `install.ps1` | เปิด "แหล่งที่ไม่รู้จัก" ใน Android Auto |
 | แตะและพิมพ์ | แตะ เลื่อน และค้นหา/พูดผ่านปุ่มค้นหา | เหมือนใช้บนมือถือ |
 
 แนะนำให้ลอง `car` ก่อน ถ้าไม่ขึ้นจอรถค่อยลอง `parked` ลงพร้อมกันสองรุ่นได้
 
 ## ติดตั้ง
 
-1. โหลด APK บนมือถือจาก[หน้า Releases](https://github.com/Smorongkoi/KnightonNatashaYT/releases/latest) แล้วติดตั้ง
-2. เปิดแอพ กด **ติดตั้งให้ขึ้นจอรถ** อนุญาตแหล่งที่มา แล้วกด "อัปเดต" (ทำซ้ำทุกครั้งที่ลงรุ่นใหม่จากเว็บ)
-3. เปิดแอพอีกครั้ง แตะ "อนุญาตตำแหน่ง" เลือก **แน่นอน**
-4. เชื่อมต่อรถ แล้วเปิด KnightonNatashaYT จากหน้ารวมแอพ ถ้าไม่เห็น ดูที่ Android Auto › ปรับแต่ง Launcher
+1. ดาวน์โหลด APK จากหน้า Releases ของ repo นี้
+2. บนมือถือ เปิดตัวเลือกสำหรับนักพัฒนา แล้วเปิด "การแก้ไขข้อบกพร่อง USB" และเสียบสายเข้าคอม
+3. ติดตั้ง [Platform-Tools](https://developer.android.com/tools/releases/platform-tools) (มีคำสั่ง `adb`) แล้วรันใน PowerShell
 
-ถ้ามือถือไม่ยอมบันทึกการติดตั้งในข้อ 2 ให้เปิด USB debugging ติดตั้ง [Platform-Tools](https://developer.android.com/tools/releases/platform-tools) แล้วรันบนคอม
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File tools\install.ps1 -Apk KnightonNatashaYT-car.apk
+   ```
 
-```powershell
-powershell -ExecutionPolicy Bypass -File tools\install.ps1 -Apk KnightonNatashaYT-car.apk
-```
+4. เปิดแอพบนมือถือ แตะ "อนุญาตตำแหน่ง" เลือก **แน่นอน**
+5. เชื่อมต่อรถ แล้วเปิด KnightonNatashaYT จากหน้ารวมแอพ ถ้าไม่เห็น ดูที่ Android Auto › ปรับแต่ง Launcher
+6. ปิดการแก้ไขข้อบกพร่อง USB เมื่อเสร็จ
 
 **รุ่น `parked`** ต้องเปิดเพิ่ม: การตั้งค่า Android Auto › แตะ "ข้อมูลเวอร์ชันและสิทธิ์" 10 ครั้ง › เมนู ⋮ › การตั้งค่าสำหรับนักพัฒนา › ติ๊ก "แหล่งที่ไม่รู้จัก"
 
-ทำไมรุ่น `car` ต้องติดตั้งซ้ำ: [เอกสาร Google](https://developer.android.com/training/cars/testing) ระบุว่าตัวเลือก "แหล่งที่ไม่รู้จัก" ไม่ครอบคลุมแอพที่สร้างด้วย Car App Library ปุ่มในแอพและสคริปต์จึงติดตั้งโดยบันทึกผู้ติดตั้งเป็น Play Store วิธีนี้ไม่ใช่วิธีทางการ และอาจใช้ไม่ได้เมื่อ Android Auto อัปเดต ทางเลือกทางการคือ Internal testing ใน Play Console
+ทำไมรุ่น `car` ต้องใช้สคริปต์: [เอกสาร Google](https://developer.android.com/training/cars/testing) ระบุว่าตัวเลือก "แหล่งที่ไม่รู้จัก" ไม่ครอบคลุมแอพที่สร้างด้วย Car App Library สคริปต์จึงติดตั้งโดยบันทึกผู้ติดตั้งเป็น Play Store แอพสั่งแบบนี้เองไม่ได้ เพราะ Android 14 ขึ้นไปตัดคำขอจากแอพทั่วไปทิ้ง วิธีนี้ไม่ใช่วิธีทางการ และอาจใช้ไม่ได้เมื่อ Android Auto อัปเดต ทางเลือกทางการคือ Internal testing ใน Play Console
 
 ## ใช้งานบนจอรถ (รุ่น car)
 

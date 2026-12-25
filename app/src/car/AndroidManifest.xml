@@ -7,12 +7,6 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="com.google.android.gms.permission.CAR_SPEED" />
-    <!-- ปุ่ม "ติดตั้งให้ขึ้นจอรถ" ลงแอพนี้ทับตัวเอง โดยผู้ใช้ยืนยันในหน้าของระบบ -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-
-    <queries>
-        <package android:name="com.android.vending" />
-    </queries>
 
     <application>
         <meta-data
@@ -22,16 +16,6 @@
         <meta-data
             android:name="androidx.car.app.minCarApiLevel"
             android:value="5" />
-
-        <provider
-            android:name="androidx.core.content.FileProvider"
-            android:authorities="${applicationId}.files"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/files" />
-        </provider>
 
         <service
             android:name=".CarService"
