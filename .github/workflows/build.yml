@@ -86,7 +86,7 @@ jobs:
           df -h "$HOME"
           [ "$(df --output=avail -BG "$HOME" | tail -1 | tr -dc 0-9)" -ge 14 ]
       - name: Build test APKs
-        run: gradle assembleCarDebug assembleCarDebugAndroidTest assembleParkedDebug
+        run: gradle assembleCarDebug assembleCarDebugAndroidTest assembleParkedDebug assembleParkedDebugAndroidTest
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -100,36 +100,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with: { name: emulator, path: emulator-out }
 
-  # ยืนยันว่าวิธีใน tools/install.ps1 ทำให้ระบบบันทึกผู้ติดตั้งเป็น Play Store จริง
-  install-route:
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/download-artifact@v4
-        with: { name: apk, path: out }
-      - name: Prepare the runner
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift "$ANDROID_HOME/ndk"
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          cores: 4
-          emulator-boot-timeout: 240
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: |
-            adb install -r -i com.android.vending out/KnightonNatashaYT-car.apk
-            adb shell pm list packages -i com.knightonnatasha.yt | tee installer.txt
-            grep -q "installer=com.android.vending" installer.txt
-
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [unit, build, emulator, install-route]
+    needs: [unit, build, emulator]
     runs-on: ubuntu-latest
     permissions:
       contents: write

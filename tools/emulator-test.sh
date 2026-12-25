@@ -16,11 +16,14 @@ adb pull /sdcard/Android/data/$PKG/files/shots emulator-out/ || true
 adb shell am start -W -n $PKG/.MainActivity
 sleep 4; adb exec-out screencap -p > emulator-out/phone.png
 adb install -r app/build/outputs/apk/parked/debug/app-parked-debug.apk || exit 1
+adb install -r app/build/outputs/apk/androidTest/parked/debug/app-parked-debug-androidTest.apk || exit 1
 adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 1
-adb shell am start -W -n $PKG.parked/$PKG.BrowserActivity
+adb shell am instrument -w -e class $PKG.ParkedTest $PKG.parked.test/androidx.test.runner.AndroidJUnitRunner | tee emulator-out/parked.txt
+adb pull /sdcard/Android/data/$PKG.parked/files/shots emulator-out/parked-shots || true
+adb shell am start -W -n $PKG.parked/$PKG.CarActivity
 sleep 5; adb exec-out screencap -p > emulator-out/parked.png
 adb logcat -d > emulator-out/logcat.txt
 grep KNTEST emulator-out/logcat.txt
 grep -A20 "FATAL EXCEPTION" emulator-out/logcat.txt && exit 1
-grep -q "^OK (" emulator-out/result.txt
+grep -q "^OK (" emulator-out/result.txt && grep -q "^OK (" emulator-out/parked.txt

@@ -13,12 +13,12 @@ android {
         applicationId = "com.knightonnatasha.yt"
         minSdk = 28
         targetSdk = 34
-        versionCode = 7
-        versionName = "1.1.3"
+        versionCode = 8
+        versionName = "1.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    // car    = Car App Library: ภาพตอนจอด + เสียงต่อเนื่องตอนขับ (Android 9+)
+    // car    = Car App Library: Android Auto รับเฉพาะเมื่อติดตั้งจาก Play Store
     // parked = Activity สำหรับ "แอปขณะจอด" ของ Android Auto (Android 15+)
     flavorDimensions += "mode"
     productFlavors {

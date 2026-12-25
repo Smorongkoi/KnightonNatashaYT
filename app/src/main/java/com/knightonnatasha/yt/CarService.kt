@@ -42,7 +42,7 @@ interface CarController {
     val eq: EqSettings
 }
 
-class CarSession : Session(), CarController, DefaultLifecycleObserver {
+class CarSession : Session(), CarController, CarScreen, DefaultLifecycleObserver {
     private val main = Handler(Looper.getMainLooper())
     private val gate = DriveGate(SystemClock::elapsedRealtime)
     private lateinit var store: Store
@@ -72,8 +72,7 @@ class CarSession : Session(), CarController, DefaultLifecycleObserver {
         carContext.getCarService(AppManager::class.java).setSurfaceCallback(surface)
         speed.start()
         main.post(ticker)
-        current = this
-        notifyListeners()
+        CarLink.current = this
         return screen
     }
 
@@ -89,7 +88,7 @@ class CarSession : Session(), CarController, DefaultLifecycleObserver {
                 stage.onPlayback = { media.update(it); sync() }
                 pendingUrl?.let(stage::open)
                 pendingUrl = null
-                notifyListeners()
+                CarLink.changed()
             }
         }
 
@@ -138,33 +137,19 @@ class CarSession : Session(), CarController, DefaultLifecycleObserver {
         display.stage?.applyEq()
     }
 
-    /** ขนาดภาพบนจอรถ หรือ null เมื่อยังไม่เปิดบนจอรถ */
-    val screenSize get() = if (display.stage == null) null else display.width to display.height
-    fun showOnPhone(surface: android.view.Surface, w: Int, h: Int) = display.showOnPhone(surface, w, h)
-    fun hideFromPhone() = display.hideFromPhone()
-    fun touchFromPhone(e: android.view.MotionEvent) { display.stage?.touchFromPhone(e) }
+    override val screenSize get() = display.size
+    override fun showOnPhone(surface: android.view.Surface, w: Int, h: Int) = display.showOnPhone(surface, w, h)
+    override fun hideFromPhone() = display.hideFromPhone()
+    override fun touchFromPhone(e: android.view.MotionEvent) { display.stage?.touchFromPhone(e) }
 
     override fun onCarConfigurationChanged(newConfiguration: Configuration) = Unit
 
     override fun onDestroy(owner: LifecycleOwner) {
-        if (current === this) {
-            current = null
-            notifyListeners() // ให้มือถือเลิกใช้ภาพก่อนปิด GL
-        }
+        if (CarLink.current === this) CarLink.current = null // ให้มือถือเลิกใช้ภาพก่อนปิด GL
         main.removeCallbacksAndMessages(null)
         if (!::display.isInitialized) return
         speed.stop()
         media.release()
         display.release()
-    }
-
-    companion object {
-        /** จอรถที่กำลังเชื่อมต่อ ใช้ส่งลิงก์จากมือถือไปเปิด */
-        var current: CarSession? = null
-            private set
-
-        /** แจ้งหน้าจอมือถือเมื่อจอรถเชื่อมต่อหรือหลุด (main thread) */
-        val listeners = mutableSetOf<() -> Unit>()
-        private fun notifyListeners() = listeners.toList().forEach { it() }
     }
 }

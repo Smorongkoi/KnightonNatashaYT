@@ -1,0 +1,128 @@
+package com.knightonnatasha.yt
+
+import android.accessibilityservice.AccessibilityService
+import android.app.ActivityManager
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.graphics.PixelFormat
+import android.media.ImageReader
+import android.os.SystemClock
+import android.util.Base64
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+import java.net.InetAddress
+import java.net.ServerSocket
+import kotlin.concurrent.thread
+
+/** จำลองลำดับจริงบนรถ: จอดดูสองจอ → รถวิ่ง Android Auto ปิดหน้า → จอดแล้วเปิดใหม่ → ปิดแอพ */
+@RunWith(AndroidJUnit4::class)
+class ParkedTest {
+    private val ins = InstrumentationRegistry.getInstrumentation()
+    private val ctx = ins.targetContext
+    private val phone = ImageReader.newInstance(W, H, PixelFormat.RGBA_8888, 3)
+    private var last: Bitmap? = null
+
+    private fun <T> onMain(block: () -> T): T {
+        var r: Result<T>? = null
+        ins.runOnMainSync { r = runCatching(block) }
+        return r!!.getOrThrow()
+    }
+
+    private fun save(name: String, b: Bitmap?) {
+        val dir = File(ctx.getExternalFilesDir(null), "shots").apply { mkdirs() }
+        b?.let { File(dir, "$name.png").outputStream().use { o -> it.compress(Bitmap.CompressFormat.PNG, 100, o) } }
+    }
+
+    private fun waitFor(what: String, ms: Long = 20_000, ok: () -> Boolean) {
+        val end = SystemClock.uptimeMillis() + ms
+        while (SystemClock.uptimeMillis() < end) { if (ok()) return; SystemClock.sleep(200) }
+        save("parked-fail-screen", ins.uiAutomation.takeScreenshot()); save("parked-fail-phone", last)
+        fail("หมดเวลา: $what")
+    }
+
+    private fun phoneRed(): Boolean {
+        phone.acquireLatestImage()?.use { img ->
+            val p = img.planes[0]
+            last = Bitmap.createBitmap(p.rowStride / p.pixelStride, H, Bitmap.Config.ARGB_8888).apply { copyPixelsFromBuffer(p.buffer) }
+        }
+        return last?.getPixel(W / 2, H / 2)?.let(::red) == true
+    }
+
+    private fun red(c: Int) = Color.red(c) > 185 && Color.green(c) < 70 && Color.blue(c) < 70
+    private fun carRed(): Boolean = ins.uiAutomation.takeScreenshot()?.let { b ->
+        red(b.copy(Bitmap.Config.ARGB_8888, false).getPixel(b.width / 2, b.height / 2))
+    } == true
+
+    private fun openCar() = ins.startActivitySync(
+        Intent(ctx, CarActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+
+    private fun assertPlayingOn(what: String) {
+        val a = onMain { ParkedSession.current!!.stage!!.playback }
+        waitFor(what, 6000) { onMain { ParkedSession.current!!.stage!!.playback }.let { it.playing && it.pos != a.pos } }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun foreground() = ctx.getSystemService(ActivityManager::class.java).getRunningServices(50)
+        .any { it.service.className.endsWith("PlayService") && it.foreground }
+
+    @Test fun twoScreensThenDriveThenParkThenClose() {
+        val url = serve()
+        openCar()
+        waitFor("ตัวเล่นพร้อม") { onMain { CarLink.current?.screenSize != null } }
+        onMain { CarLink.current!!.open(url) }
+        SystemClock.sleep(3000)
+        onMain { ParkedSession.current!!.stage!!.play() }
+        waitFor("วิดีโอเล่น") { onMain { ParkedSession.current!!.stage!!.playback.playing } }
+        onMain { ParkedSession.current!!.stage!!.toggleCinema() }
+        waitFor("ภาพบนจอรถ") { carRed() }
+        onMain { CarLink.current!!.showOnPhone(phone.surface, W, H) }
+        waitFor("ภาพบนมือถือ") { phoneRed() }
+        save("parked-car", ins.uiAutomation.takeScreenshot()); save("parked-phone", last)
+        assertTrue("บริการเล่นเสียงต้องทำงานอยู่", foreground())
+
+        // รถวิ่ง: หน้าบนจอรถถูกปิด ภาพบนมือถือต้องหาย เสียงต้องเล่นต่อ
+        ins.uiAutomation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
+        waitFor("ภาพบนมือถือถูกซ่อน", 5000) { !phoneRed() }
+        save("parked-driving", last)
+        assertTrue(onMain { ParkedSession.current!!.stage!!.covered })
+        SystemClock.sleep(15_000)
+        assertPlayingOn("เสียงเล่นต่อหลังปิดหน้า")
+        assertFalse("ภาพต้องไม่กลับมาเอง", phoneRed())
+
+        // จอดแล้วเปิดใหม่: เล่นต่อจากเดิม ไม่โหลดใหม่
+        openCar()
+        waitFor("ภาพกลับมาบนจอรถ") { carRed() }
+        waitFor("ภาพกลับมาบนมือถือ") { phoneRed() }
+        assertPlayingOn("ยังเล่นอยู่")
+
+        onMain { ParkedSession.current!!.close() }
+        waitFor("ปิดแล้วไม่เหลือบริการ") { !foreground() && onMain { CarLink.current == null } }
+        phone.close()
+    }
+
+    private fun serve(): String {
+        val mp4 = Base64.encodeToString(ins.context.assets.open("red.mp4").readBytes(), Base64.NO_WRAP)
+        val body = """<!doctype html><meta name=viewport content="width=device-width"><title>T</title>
+            <body style="margin:0;background:#fff"><video id=v loop playsinline style="width:200px;height:100px"
+            src="data:video/mp4;base64,$mp4"></video>""".toByteArray()
+        val server = ServerSocket(0, 5, InetAddress.getByName("127.0.0.1"))
+        thread(isDaemon = true) {
+            while (true) server.accept().use { s ->
+                val input = s.getInputStream().bufferedReader()
+                while (!input.readLine().isNullOrEmpty()) Unit
+                s.getOutputStream().apply {
+                    write("HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: ${body.size}\r\nConnection: close\r\n\r\n".toByteArray())
+                    write(body); flush()
+                }
+            }
+        }
+        return "http://127.0.0.1:${server.localPort}/"
+    }
+
+    private companion object { const val W = 640; const val H = 480 }
+}

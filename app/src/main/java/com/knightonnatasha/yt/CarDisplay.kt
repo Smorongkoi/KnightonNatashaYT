@@ -19,6 +19,7 @@ class CarDisplay(private val context: Context, private val store: Store) {
     private var presentation: Presentation? = null
     private var splitter: Splitter? = null
     private var phone: Phone? = null
+    private var car: Surface? = null
 
     var width = 0
         private set
@@ -31,6 +32,7 @@ class CarDisplay(private val context: Context, private val store: Store) {
     fun attach(surface: Surface, width: Int, height: Int, dpi: Int): Boolean {
         this.width = width
         this.height = height
+        car = surface
         display?.let {
             splitter?.resize(width, height)
             it.resize(width, height, dpi)
@@ -60,7 +62,15 @@ class CarDisplay(private val context: Context, private val store: Store) {
         return true
     }
 
-    fun detach() { splitter?.remove(CAR) }
+    val size get() = if (stage == null) null else width to height
+
+    fun detach() {
+        car = null
+        splitter?.remove(CAR)
+    }
+
+    /** หน้าเก่าที่เพิ่งปิดต้องไม่ถอดจอของหน้าใหม่ */
+    fun detach(surface: Surface) { if (surface === car) detach() }
 
     fun showOnPhone(surface: Surface, w: Int, h: Int) {
         phone = Phone(surface, w, h)

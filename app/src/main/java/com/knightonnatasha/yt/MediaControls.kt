@@ -5,20 +5,21 @@ import android.support.v4.media.MediaMetadataCompat
 import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
 
-/** ปุ่มพวงมาลัยและการ์ดสื่อ: เล่น/พัก และข้าม 10 วินาที */
+/** ปุ่มพวงมาลัยและการ์ดสื่อ: เล่น/พัก และเปลี่ยนเพลง */
 class MediaControls(context: Context, private val stage: () -> Stage?) {
     private val session = MediaSessionCompat(context, "KnightonNatashaYT").apply {
         setCallback(object : MediaSessionCompat.Callback() {
             override fun onPlay() { stage()?.play() }
             override fun onPause() { stage()?.pause() }
             override fun onStop() { stage()?.pause() }
-            override fun onSkipToNext() { stage()?.seekBy(10) }
-            override fun onSkipToPrevious() { stage()?.seekBy(-10) }
+            override fun onSkipToNext() { stage()?.track(true) }
+            override fun onSkipToPrevious() { stage()?.track(false) }
             override fun onFastForward() { stage()?.seekBy(30) }
             override fun onRewind() { stage()?.seekBy(-30) }
             override fun onSeekTo(pos: Long) { stage()?.seekTo(pos / 1000.0) }
         })
     }
+    val token get() = session.sessionToken
     private var shown: Triple<String, String, Long>? = null
 
     fun update(p: Playback) {

@@ -79,7 +79,7 @@ class Stage(context: Context, private val store: Store) : FrameLayout(context) {
         visibility = GONE
         addGap(context.label("ซ่อนภาพไว้ ฟังเสียงได้ตามปกติ", 16f, Ui.ACCENT).apply { gravity = Gravity.CENTER })
         addGap(coverTitle, 6)
-        addGap(context.label("จอดรถให้สนิท แล้วกดปุ่ม “จอดแล้ว เปิดภาพ”", 14f, Ui.MUTED).apply { gravity = Gravity.CENTER }, 6)
+        addGap(context.label(if (BuildConfig.FLAVOR == "car") "จอดรถให้สนิท แล้วกดปุ่ม “จอดแล้ว เปิดภาพ”" else "จอดรถให้สนิท แล้วเปิดแอพนี้บนจอรถอีกครั้ง", 14f, Ui.MUTED).apply { gravity = Gravity.CENTER }, 6)
     }
 
     private val darkPlay = darkButton(R.drawable.ic_play, "เล่นหรือพัก") { togglePlay() }
@@ -92,9 +92,9 @@ class Stage(context: Context, private val store: Store) : FrameLayout(context) {
         isClickable = true
         visibility = GONE
         addView(darkButton(R.drawable.ic_back, "ออกจากหน้ามืด") { setDark(false) })
-        addView(darkButton(R.drawable.ic_previous, "ก่อนหน้า") { js(PageScripts.track(false)) })
+        addView(darkButton(R.drawable.ic_previous, "ก่อนหน้า") { track(false) })
         addView(darkPlay)
-        addView(darkButton(R.drawable.ic_next, "ถัดไป") { js(PageScripts.track(true)) })
+        addView(darkButton(R.drawable.ic_next, "ถัดไป") { track(true) })
     }
     val dark get() = darkView.visibility == VISIBLE
 
@@ -208,6 +208,7 @@ class Stage(context: Context, private val store: Store) : FrameLayout(context) {
     fun play() = js(PageScripts.PLAY)
     fun pause() = js(PageScripts.PAUSE)
     fun togglePlay() = if (playback.playing) pause() else play()
+    fun track(next: Boolean) = js(PageScripts.track(next))
     fun seekBy(seconds: Int) = js(PageScripts.seekBy(seconds))
     fun seekTo(seconds: Double) = js(PageScripts.seekTo(seconds))
     fun applyEq() = js(PageScripts.eq(store.eq))

@@ -48,23 +48,23 @@ class MainActivity : Activity() {
     /** เสียบสายแล้วเปิดบนจอรถขณะหน้านี้อยู่: เปิดจอคู่ให้เอง ครั้งเดียวต่อการเชื่อมต่อ */
     private val onSession: () -> Unit = {
         render()
-        val car = CarSession.current
+        val car = CarLink.current
         if (car?.screenSize != null && mirrored !== car) mirror()
     }
 
     override fun onResume() {
         super.onResume()
-        CarSession.listeners += onSession
+        CarLink.listeners += onSession
         onSession()
     }
 
     override fun onPause() {
-        CarSession.listeners -= onSession
+        CarLink.listeners -= onSession
         super.onPause()
     }
 
     private fun mirror() {
-        mirrored = CarSession.current
+        mirrored = CarLink.current
         startActivity(Intent(this, MirrorActivity::class.java))
     }
 
@@ -84,14 +84,14 @@ class MainActivity : Activity() {
         content.addGap(label("KnightonNatashaYT", 26f, bold = true))
         content.addGap(label("เวอร์ชัน ${BuildConfig.VERSION_NAME}", 14f, Ui.MUTED), 2)
 
+        section("สถานะ")
+        info(if (CarLink.current != null) "● เชื่อมต่อจอรถอยู่" else "○ ยังไม่ได้เปิดบนจอรถ")
+        if (CarLink.current?.screenSize != null) {
+            content.addGap(button("แสดงภาพเดียวกับจอรถ", true) { mirror() }, 8)
+        }
         if (isCar) {
-            section("สถานะ")
-            info(if (CarSession.current != null) "● เชื่อมต่อจอรถอยู่" else "○ ยังไม่ได้เปิดบนจอรถ")
-            if (CarSession.current?.screenSize != null) {
-                content.addGap(button("แสดงภาพเดียวกับจอรถ", true) { mirror() }, 8)
-            }
-            info(if (installedForCar()) "● การติดตั้งพร้อมสำหรับ Android Auto" else
-                "▲ Android Auto อาจไม่แสดงแอพนี้ เพราะไม่ได้ติดตั้งด้วยสคริปต์ install.ps1 (ดูคู่มือใน GitHub)")
+            info(if (installedForCar()) "● ติดตั้งจาก Play Store" else
+                "▲ Android Auto จะไม่แสดงแอพนี้ เพราะไม่ได้ติดตั้งจาก Play Store ให้ใช้รุ่น parked แทน")
             if (locationReady()) info("● ตรวจการจอดด้วย GPS ได้") else {
                 info("▲ ต้องอนุญาตตำแหน่งแบบ “แน่นอน” เพื่อรู้ว่ารถจอดหรือวิ่ง ตำแหน่งไม่ถูกบันทึกหรือส่งออก")
                 content.addGap(button("อนุญาตตำแหน่ง", true) {
@@ -132,13 +132,13 @@ class MainActivity : Activity() {
         startActivity(Intent(this, BrowserActivity::class.java).putExtra(BrowserActivity.EXTRA_URL, url))
 
     private fun openInCar(url: String) {
-        CarSession.current?.open(url)
+        CarLink.current?.open(url)
         toast("ส่งไปจอรถแล้ว")
     }
 
     private fun shortcutMenu(index: Int, s: Shortcut) {
         val items = buildList<Pair<String, () -> Unit>> {
-            if (CarSession.current != null) add("เปิดบนจอรถ" to { openInCar(s.url) })
+            if (CarLink.current != null) add("เปิดบนจอรถ" to { openInCar(s.url) })
             add("เปิดบนมือถือ" to { browse(s.url) })
             if (index > 0) add("ย้ายขึ้นบนสุด" to { store.shortcuts = listOf(s) + store.shortcuts.filter { it != s }; render() })
             add("แก้ไข" to { edit(index, s) })
@@ -175,7 +175,7 @@ class MainActivity : Activity() {
         val url = Links.fromShared(intent.getStringExtra(Intent.EXTRA_TEXT)) ?: return toast("ไม่พบลิงก์ในสิ่งที่แชร์มา")
         val name = intent.getStringExtra(Intent.EXTRA_SUBJECT).orEmpty()
         val items = buildList<Pair<String, () -> Unit>> {
-            if (CarSession.current != null) add("เปิดบนจอรถเลย" to { openInCar(url) })
+            if (CarLink.current != null) add("เปิดบนจอรถเลย" to { openInCar(url) })
             add("เก็บเป็นทางลัด" to { edit(null, Shortcut(name, url)) })
             add("เปิดบนมือถือ" to { browse(url) })
         }
@@ -226,13 +226,13 @@ class MainActivity : Activity() {
     }
 
     private fun saveEq(eq: EqSettings) {
-        CarSession.current?.setEq(eq) ?: run { store.eq = eq }
+        CarLink.current?.setEq(eq) ?: run { store.eq = eq }
         render()
     }
 
     private companion object {
         /** กันไม่ให้เด้งเข้าจอคู่ซ้ำหลังผู้ใช้กดออกมาเอง */
-        var mirrored: CarSession? = null
+        var mirrored: CarScreen? = null
     }
 
     private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
