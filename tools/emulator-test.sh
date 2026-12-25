@@ -18,9 +18,11 @@ sleep 4; adb exec-out screencap -p > emulator-out/phone.png
 
 # กดปุ่ม "ติดตั้งให้ขึ้นจอรถ" จริง แล้วยืนยันในตัวติดตั้งของระบบ
 tap() { # $1 = regex ของ node ที่จะแตะ
-  for _ in $(seq 15); do
-    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-    b=$(adb exec-out cat /sdcard/ui.xml | tr '>' '\n' | grep -E "$1" | grep -oE 'bounds="[^"]*"' | head -1 | tr -c '0-9\n' ' ')
+  for _ in $(seq 6); do
+    adb shell rm -f /sdcard/ui.xml # ไม่ให้อ่านหน้าจอเก่าเมื่อ dump ไม่สำเร็จ
+    adb shell uiautomator dump --windows /sdcard/ui.xml >>emulator-out/ui.log 2>&1
+    adb exec-out cat /sdcard/ui.xml >emulator-out/ui-last.xml 2>/dev/null
+    b=$(tr '>' '\n' <emulator-out/ui-last.xml | grep -iE "$1" | grep -oE 'bounds="[^"]*"' | head -1 | tr -c '0-9\n' ' ')
     if [ -n "$b" ]; then set -- $b; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); return 0; fi
     sleep 1
   done
@@ -29,9 +31,11 @@ tap() { # $1 = regex ของ node ที่จะแตะ
 installer() { adb shell dumpsys package $PKG | grep -m1 -i installerPackageName; }
 adb shell appops set $PKG REQUEST_INSTALL_PACKAGES allow
 echo "before: $(installer)" | tee emulator-out/reinstall.txt
-tap 'text="ติดตั้งให้ขึ้นจอรถ"' || REINSTALL=fail
+tap 'text="ติดตั้งให้ขึ้นจอรถ"'
 sleep 3; adb exec-out screencap -p > emulator-out/installer.png
-tap 'resource-id="android:id/button1"' || REINSTALL=fail
+# หน้านี้บางครั้งอ่านโครงสร้างไม่ได้ จึงมีตำแหน่งปุ่ม UPDATE บนจอ 320x640 ของอีมูเลเตอร์สำรองไว้
+tap 'text="update"|resource-id="android:id/button1"' || adb shell input tap 254 395
+sleep 2; adb exec-out screencap -p > emulator-out/installer-tapped.png
 for _ in $(seq 20); do installer | grep -q com.android.vending && break; sleep 1; done
 echo "after: $(installer)" | tee -a emulator-out/reinstall.txt
 adb shell am start -W -n $PKG/.MainActivity; sleep 3

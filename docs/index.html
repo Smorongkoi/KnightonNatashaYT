@@ -2,7 +2,7 @@
 <html lang="th"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ติดตั้ง KnightonNatashaYT ลงรถ</title>
-<meta name="claude:search" content="คู่มือภาษาไทยสำหรับติดตั้งแอพ KnightonNatashaYT เพื่อเปิด YouTube บนจอรถผ่าน Android Auto มีปุ่มดาวน์โหลด APK สองรุ่น ขั้นตอนบนคอม มือถือ และในรถ พร้อมวิธีแก้เมื่อไอคอนไม่ขึ้น หน้าตาเป็นแผงหน้าปัดรถสีเข้มกับพื้นสีเหลืองป้ายจราจร">
+<meta name="claude:search" content="คู่มือภาษาไทยสำหรับติดตั้งแอพ KnightonNatashaYT เพื่อเปิด YouTube บนจอรถผ่าน Android Auto มีปุ่มดาวน์โหลด APK สองรุ่น ขั้นตอนบนมือถือและในรถ พร้อมวิธีแก้เมื่อไอคอนไม่ขึ้น หน้าตาเป็นแผงหน้าปัดรถสีเข้มกับพื้นสีเหลืองป้ายจราจร">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600&family=Sarabun:wght@400;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#15181a);--ink:light-dark(#16191b,#f2f3f1);--soft:light-dark(#eceeea,#23282a);--mute:light-dark(#4c5553,#b4bcb9);--sign:#ffc917;--road:#23292b;--link:light-dark(#0b57a4,#8ec5ff)}
@@ -50,17 +50,21 @@ details{border-top:1px solid color-mix(in srgb,var(--ink) 20%,transparent);paddi
 
 <main>
 <section class="band"><div class="in"><h2>เลือกรุ่นตามที่คุณมี</h2><div class="pick">
-<div><h3>car: มีคอมพิวเตอร์และสาย USB</h3><p>รุ่นหลัก ใช้กับ Android 9 ขึ้นไป ดูภาพตอนจอด และเสียงเล่นต่อเมื่อรถวิ่งหรือสลับไปแผนที่</p><p><a href="#car">ไปที่วิธีลงรุ่น car</a></p></div>
-<div><h3>parked: มีแค่มือถือ</h3><p>ต้องเป็น Android 15 ขึ้นไป ใช้ได้เฉพาะตอนจอด เสียงหยุดเมื่อแอพถูกซ่อน</p><p><a href="#parked">ไปที่วิธีลงรุ่น parked</a></p></div>
+<div><h3>car: แนะนำให้ลองก่อน</h3><p>ลงบนมือถือได้เลย ใช้กับ Android 9 ขึ้นไป ดูภาพตอนจอด และเสียงเล่นต่อเมื่อรถวิ่งหรือสลับไปแผนที่</p><p><a href="#car">ไปที่วิธีลงรุ่น car</a></p></div>
+<div><h3>parked: ใช้เมื่อรุ่น car ไม่ขึ้นจอรถ</h3><p>ต้องเป็น Android 15 ขึ้นไป ใช้ได้เฉพาะตอนจอด เสียงหยุดเมื่อแอพถูกซ่อน</p><p><a href="#parked">ไปที่วิธีลงรุ่น parked</a></p></div>
 </div><p>ลงทั้งสองรุ่นพร้อมกันได้ ไม่ทับกัน ทั้งสองรุ่นยังไม่เคยทดสอบกับรถจริง ให้ลองครั้งแรกขณะจอดรถ</p></div></section>
 
-<section class="band soft" id="car"><div class="in"><h2>ลงรุ่น car ผ่านคอม Windows</h2><ol>
+<section class="band soft" id="car"><div class="in"><h2>ลงรุ่น car บนมือถือ</h2><ol>
+<li><div><h3>โหลดและติดตั้งไฟล์</h3><p>เปิดหน้านี้บนมือถือ กดโหลดรุ่น car เปิดไฟล์ แล้วอนุญาตให้เบราว์เซอร์ติดตั้งแอพ ถ้า Play Protect ขอสแกน ให้สแกนก่อน</p></div></li>
+<li><div><h3>เปิดแอพ กด “ติดตั้งให้ขึ้นจอรถ”</h3><p>ครั้งแรกให้เปิด “อนุญาตจากแหล่งที่มานี้” แล้วกดย้อนกลับ จากนั้นกด “อัปเดต” แอพจะปิดเองเมื่อเสร็จ ข้อมูลไม่หาย</p><p>ขั้นนี้ขอให้มือถือบันทึกว่าแอพมาจาก Play Store เพราะ Android Auto ไม่แสดงแอพประเภทนี้ถ้าลงจากไฟล์ตรง ๆ ไม่ใช่วิธีทางการของ Google และมือถือบางรุ่นอาจไม่ยอมบันทึก</p></div></li>
+<li><div><h3>เปิดแอพอีกครั้งเพื่อตรวจ</h3><p>ต้องเห็น “การติดตั้งพร้อมสำหรับ Android Auto” แล้วแตะ “อนุญาตตำแหน่ง” เลือก “แน่นอน” แอพใช้ตรวจว่ารถวิ่งอยู่เท่านั้น</p></div></li>
+</ol><p>ทุกครั้งที่โหลดรุ่นใหม่จากเว็บมาลง ให้กด “ติดตั้งให้ขึ้นจอรถ” ซ้ำอีกครั้ง</p>
+<details><summary>มือถือไม่ยอมบันทึก: ลงผ่านคอม Windows แทน</summary><ol>
 <li><div><h3>เปิด USB debugging บนมือถือ</h3><p>การตั้งค่า › เกี่ยวกับโทรศัพท์ แตะ “หมายเลขบิลด์” 7 ครั้ง แล้วเข้าตัวเลือกสำหรับนักพัฒนา เปิด “การแก้ไขข้อบกพร่อง USB”</p><ul><li>Samsung: หมายเลขบิลด์อยู่ในเมนู “ข้อมูลซอฟต์แวร์” ถ้าเปิดไม่ได้ให้ปิดตัวบล็อกอัตโนมัติชั่วคราว</li><li>Xiaomi, Redmi, POCO: แตะ “เวอร์ชัน OS” แทน และเปิด “ติดตั้งผ่าน USB” ด้วย</li></ul></div></li>
 <li><div><h3>เตรียม adb บนคอม</h3><p>โหลด <a href="https://developer.android.com/tools/releases/platform-tools">Platform-Tools จาก Google</a> แตกไฟล์ แล้ววาง KnightonNatashaYT-car.apk ไว้ในโฟลเดอร์ platform-tools เดียวกัน</p></div></li>
 <li><div><h3>เสียบสายและตรวจว่าคอมเห็นมือถือ</h3><p>ในโฟลเดอร์ platform-tools คลิกช่องที่อยู่ พิมพ์ powershell แล้วกด Enter จากนั้นรันคำสั่งนี้ และแตะ “อนุญาต” บนมือถือ</p><div class="cmd"><code>.\adb devices</code><button type="button">คัดลอก</button></div><p>ต้องเห็นคำว่า device ต่อท้ายรหัสเครื่อง</p></div></li>
 <li><div><h3>ติดตั้งแอพ</h3><div class="cmd"><code>.\adb install -r -i com.android.vending KnightonNatashaYT-car.apk</code><button type="button">คัดลอก</button></div><p>ขึ้นว่า Success คือเสร็จ ส่วน -i บันทึกผู้ติดตั้งเป็น Play Store เพราะ Android Auto ไม่แสดงแอพประเภทนี้ถ้าลงจากไฟล์ตรง ๆ วิธีนี้ไม่ใช่วิธีทางการของ Google</p></div></li>
-<li><div><h3>อนุญาตตำแหน่ง</h3><p>เปิดแอพบนมือถือ แตะ “อนุญาตตำแหน่ง” แล้วเลือก “แน่นอน” แอพใช้ตรวจว่ารถวิ่งอยู่เท่านั้น จากนั้นปิด USB debugging ได้เลย</p></div></li>
-</ol></div></section>
+</ol></details></div></section>
 
 <section class="band" id="parked"><div class="in"><h2>ลงรุ่น parked ด้วยมือถืออย่างเดียว</h2><ol>
 <li><div><h3>ติดตั้งไฟล์</h3><p>เปิดหน้านี้บนมือถือ โหลดรุ่น parked เปิดไฟล์ แล้วอนุญาตให้เบราว์เซอร์ติดตั้งแอพ ถ้า Android ไม่ยอมให้ลงจากไฟล์ ให้ใช้คอมแล้วรันคำสั่งนี้แทน</p><div class="cmd"><code>.\adb install -r KnightonNatashaYT-parked.apk</code><button type="button">คัดลอก</button></div></div></li>
@@ -76,7 +80,7 @@ details{border-top:1px solid color-mix(in srgb,var(--ink) 20%,transparent);paddi
 </ol></div></section>
 
 <section class="band"><div class="in"><h2>ถ้าติดปัญหา</h2>
-<details open><summary>ไม่เห็นไอคอนบนจอรถ</summary><p>ตรวจที่ Android Auto › ปรับแต่ง Launcher ว่าเลือกแอพไว้ รีสตาร์ทมือถือ อัปเดต Android Auto แล้วต่อรถใหม่ ถ้ารุ่น car ยังไม่ขึ้น ให้ลองรุ่น parked</p></details>
+<details open><summary>ไม่เห็นไอคอนบนจอรถ</summary><p>ตรวจที่ Android Auto › ปรับแต่ง Launcher ว่าเลือกแอพไว้ รีสตาร์ทมือถือ อัปเดต Android Auto แล้วต่อรถใหม่ รุ่น car ให้เปิดแอพดูว่าขึ้น “การติดตั้งพร้อมสำหรับ Android Auto” แล้วหรือยัง ถ้ายังไม่ขึ้นจอรถ ให้ลองรุ่น parked</p></details>
 <details><summary>adb ขึ้น unauthorized หรือไม่เห็นเครื่อง</summary><p>ปลดล็อกมือถือแล้วแตะอนุญาต เปลี่ยนโหมด USB เป็นโอนไฟล์ หรือเปลี่ยนสายที่ส่งข้อมูลได้</p></details>
 <details><summary>แตะหน้าเว็บบนจอรถไม่ติด</summary><p>กดปุ่มโหมดเลื่อนที่ขอบจอหนึ่งครั้ง แล้วแตะใหม่</p></details>
 <details><summary>ล็อกอิน Google ไม่ได้</summary><p>Google มักไม่ยอมให้ล็อกอินในเบราว์เซอร์ที่ฝังในแอพ ให้ใช้แบบไม่ล็อกอิน หรือแชร์ลิงก์จากแอพ YouTube บนมือถือมาที่แอพนี้</p></details>
