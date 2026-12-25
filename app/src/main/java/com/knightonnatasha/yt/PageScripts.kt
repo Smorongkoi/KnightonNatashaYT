@@ -12,13 +12,46 @@ object PageScripts {
 
     private fun run(body: String) = "(function(){try{$PICK\n$body}catch(e){return null;}})()"
 
+    /**
+     * เมื่อ YouTube แสดงปุ่ม "ข้าม" ขยายปุ่มนั้นให้เต็มจอ ผู้ใช้แตะตรงไหนก็โดน
+     * ผู้ใช้เป็นคนกดเอง แอพไม่กดแทน และปุ่มหายไปเองเมื่อ YouTube ซ่อน (จึงห้ามตั้ง display)
+     */
+    private const val BIG_SKIP = """
+        function bigSkip(){
+          var b=null;
+          document.querySelectorAll('.ytp-skip-ad-button,.ytp-ad-skip-button-modern,.ytp-ad-skip-button').forEach(function(e){
+            if(!b&&!e.disabled&&e.getClientRects().length) b=e;});
+          if(b&&b.classList.contains('kn-skip')) return true;
+          document.querySelectorAll('.kn-skip,.kn-sp').forEach(function(e){e.classList.remove('kn-skip','kn-sp');});
+          if(!b) return false;
+          if(!document.getElementById('kn-skip-css')){
+            var st=document.createElement('style'); st.id='kn-skip-css';
+            st.textContent='.kn-sp{transform:none!important;contain:none!important;filter:none!important;perspective:none!important;'+
+              'will-change:auto!important;overflow:visible!important;clip-path:none!important;backdrop-filter:none!important;'+
+              'container-type:normal!important;opacity:1!important;z-index:2147483647!important}'+
+              '.kn-skip,.kn-skip *{visibility:visible!important}'+
+              '.kn-skip,.kn-skip *{font-size:12vmin!important;line-height:1.3!important;color:#fff!important}'+
+              '.kn-skip{position:fixed!important;left:0!important;top:0!important;right:0!important;bottom:0!important;'+
+              'width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;margin:0!important;'+
+              'padding:0!important;border:0!important;border-radius:0!important;transform:none!important;opacity:1!important;'+
+              'justify-content:center!important;align-items:center!important;text-align:center!important;pointer-events:auto!important;'+
+              'background:rgba(0,0,0,.55)!important;z-index:2147483647!important}';
+            (document.head||document.documentElement).appendChild(st);
+          }
+          b.classList.add('kn-skip');
+          for(var p=b.parentElement;p&&p!==document.body;p=p.parentElement) p.classList.add('kn-sp');
+          return true;
+        }"""
+
     val STATE = run("""
-        var v=pick(); if(!v) return {has:false};
+        $BIG_SKIP
+        var skip=false; try{skip=bigSkip();}catch(e){}
+        var v=pick(); if(!v) return {has:false,skip:skip};
         var m=navigator.mediaSession&&navigator.mediaSession.metadata;
         var d=isFinite(v.duration)?v.duration:0;
         var mp=document.getElementById('movie_player');
         var cued=location.pathname==='/watch'&&!!mp&&!!mp.getPlayerState&&mp.getPlayerState()===5;
-        return {has:!!v.currentSrc,cued:cued,url:location.href,playing:!v.paused&&!v.ended&&!!v.currentSrc,pos:v.currentTime||0,dur:d||0,
+        return {has:!!v.currentSrc,skip:skip,cued:cued,url:location.href,playing:!v.paused&&!v.ended&&!!v.currentSrc,pos:v.currentTime||0,dur:d||0,
           title:(m&&m.title)||document.title||'',artist:(m&&m.artist)||''};""")
 
     /** สำหรับชุดทดสอบ: เหตุผลที่วิดีโอไม่เดิน */
@@ -33,15 +66,6 @@ object PageScripts {
         "if(location.pathname==='/watch'&&mp&&mp.playVideo){if(mp.unMute)mp.unMute(); mp.playVideo(); return true;} " +
         "var v=pick(); if(v){v.muted=false; var p=v.play(); if(p&&p.catch)p.catch(function(){});} return !!v;")
     val PAUSE = run("document.querySelectorAll('video,audio').forEach(function(v){v.pause();}); return true;")
-
-    /**
-     * กดปุ่ม "ข้าม" ของ YouTube เมื่อเว็บแสดงให้กดได้แล้วเท่านั้น
-     * ไม่บล็อก ไม่เร่ง และไม่ข้ามโฆษณาที่ YouTube ไม่ให้ข้าม
-     */
-    val SKIP_AD = run("""
-        var b=document.querySelectorAll('.ytp-skip-ad-button,.ytp-ad-skip-button-modern,.ytp-ad-skip-button');
-        for(var i=0;i<b.length;i++) if(b[i].getClientRects().length&&!b[i].disabled){b[i].click(); return true;}
-        return false;""")
 
     fun seekBy(seconds: Int) = run(
         "var v=pick(); if(v){var e=isFinite(v.duration)?v.duration:1e9; v.currentTime=Math.max(0,Math.min(e,v.currentTime+($seconds)));} return !!v;")

@@ -113,7 +113,25 @@ class Stage(context: Context, private val store: Store) : FrameLayout(context) {
     fun setDark(on: Boolean) {
         if (on == dark) return
         darkView.visibility = if (on) VISIBLE else GONE
+        updateSkip(skippable)
         onModeChanged()
+    }
+
+    /** YouTube ให้ข้ามโฆษณาได้แล้ว และปุ่มของเว็บถูกขยายเต็มจออยู่ */
+    var skippable = false
+        private set
+
+    /** ในหน้ามืดมองไม่เห็นปุ่มของเว็บ จึงบอกด้วยข้อความ แล้วส่งนิ้วของผู้ใช้ลงไปที่ปุ่มนั้นตรง ๆ */
+    @SuppressLint("ClickableViewAccessibility")
+    private val darkSkip = context.label("ข้ามโฆษณา\nแตะตรงไหนก็ได้", 30f, bold = true).apply {
+        gravity = Gravity.CENTER
+        visibility = GONE
+        setOnTouchListener { _, e -> web.dispatchTouchEvent(e); true }
+    }
+
+    private fun updateSkip(value: Boolean) {
+        skippable = value && !atHome
+        darkSkip.visibility = if (skippable && dark) VISIBLE else GONE
     }
 
     private var destroyed = false
@@ -141,6 +159,8 @@ class Stage(context: Context, private val store: Store) : FrameLayout(context) {
         addView(progress, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         addView(cover, LayoutParams(full))
         addView(darkView, LayoutParams(full))
+        // เว้นแถวปุ่มเล็กด้านล่างไว้ให้กดได้ตามปกติ
+        addView(darkSkip, LayoutParams(full).apply { bottomMargin = context.dp(68) })
         home.refresh()
         context.getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(network)
         main.postDelayed(poll, 1000)
@@ -194,6 +214,8 @@ class Stage(context: Context, private val store: Store) : FrameLayout(context) {
     fun setHomeInsets(l: Int, t: Int, r: Int, b: Int) {
         home.setInsets(l, t, r, b)
         darkView.setPadding(l, t, r, b)
+        (darkSkip.layoutParams as LayoutParams).bottomMargin = b + context.dp(68)
+        darkSkip.requestLayout()
     }
 
     fun toggleCinema() = setCinema(!cinema)
@@ -212,9 +234,12 @@ class Stage(context: Context, private val store: Store) : FrameLayout(context) {
 
     // ---- นิ้วจากจอรถ (Car App Library ส่งมาเป็นพิกัด/ระยะ ไม่ใช่ MotionEvent) ----
 
+    /** เต็มจอ: แตะ = เล่น/พัก ยกเว้นตอนที่ปุ่มข้ามโฆษณาคลุมจออยู่ */
+    private val playArea get() = cinema && !dark && !skippable && fullscreen.visibility != VISIBLE
+
     fun tap(x: Float, y: Float) {
         if (covered && !dark) return
-        if (cinema && !dark && fullscreen.visibility != VISIBLE) { togglePlay(); return }
+        if (playArea) { togglePlay(); return }
         // ส่งกดและปล่อยติดกัน ถ้าหน่วงผ่านคิว ตอนเครื่องกระตุกการแตะจะกลายเป็นกดค้าง
         val up = SystemClock.uptimeMillis()
         touch(up - 50, up - 50, MotionEvent.ACTION_DOWN, x, y)
@@ -223,7 +248,6 @@ class Stage(context: Context, private val store: Store) : FrameLayout(context) {
 
     /** นิ้วจริงจากมือถือ (จอคู่) ใช้กติกาเดียวกับจอรถ */
     fun touchFromPhone(e: MotionEvent) {
-        val playArea = cinema && !dark && fullscreen.visibility != VISIBLE
         when {
             covered && !dark -> Unit
             playArea -> if (e.actionMasked == MotionEvent.ACTION_UP) togglePlay()
@@ -258,7 +282,6 @@ class Stage(context: Context, private val store: Store) : FrameLayout(context) {
 
     private fun pollPage() {
         val page = web
-        if (store.autoSkipAds) js(PageScripts.SKIP_AD)
         page.evaluateJavascript(PageScripts.STATE) { raw ->
             if (destroyed || page !== web) return@evaluateJavascript
             val o = runCatching { JSONObject(raw) }.getOrNull()
@@ -271,6 +294,7 @@ class Stage(context: Context, private val store: Store) : FrameLayout(context) {
                 autoStarted = o.optString("url")
                 play()
             }
+            updateSkip(o != null && o.optBoolean("skip"))
             coverTitle.text = playback.title
             darkPlay.setImageResource(if (playback.playing) R.drawable.ic_pause else R.drawable.ic_play)
             if (cinema) {

@@ -83,7 +83,7 @@ class CarDisplayTest {
             <div style="transform:translateX(0)"><video id=v loop playsinline style="width:200px;height:100px"
               src="data:video/mp4;base64,$mp4"></video></div>
             <button id=s class="ytp-skip-ad-button" style="display:none;position:absolute;right:0;top:0"
-              onclick="event.stopPropagation();this.remove();document.title='SKIPPED'">ข้าม</button>"""
+              onclick="event.stopPropagation();if(event.isTrusted){this.style.display='none';window.n=(window.n||0)+1;document.title='SKIP'+n}">ข้าม</button>"""
         val body = html.toByteArray()
         val server = ServerSocket(0, 5, InetAddress.getByName("127.0.0.1"))
         thread(isDaemon = true) {
@@ -124,16 +124,15 @@ class CarDisplayTest {
         waitFor("เต็มจอ") { near(frame().getPixel(700, 400), 255, 0, 0) }
         save("cinema")
 
-        // โฆษณา: ปุ่มที่ยังไม่แสดงต้องไม่ถูกกด ปิดค่าไว้ก็ต้องไม่กด เปิดแล้วต้องกดให้แม้อยู่เต็มจอ
-        val store = Store(ctx)
-        SystemClock.sleep(2500)
-        assertEquals("T", onMain { car.stage!!.playback.title })
-        store.autoSkipAds = false
-        onMain { car.stage!!.runForTest("document.getElementById('s').style.display='block'") }
-        SystemClock.sleep(2500)
-        assertEquals("T", onMain { car.stage!!.playback.title })
-        store.autoSkipAds = true
-        waitFor("กดข้ามโฆษณาให้") { onMain { car.stage!!.playback.title == "SKIPPED" } }
+        // โฆษณา: ปุ่มข้ามที่ยังไม่แสดงต้องไม่คลุมจอ พอแสดงแล้วแตะไกลจากตำแหน่งเดิมก็ต้องโดน และวิดีโอไม่พัก
+        assertFalse(onMain { car.stage!!.skippable })
+        showSkip()
+        waitFor("ปุ่มข้ามคลุมจอ") { frame().getPixel(100, 400).let { Color.red(it) in 60..180 && Color.green(it) < 60 } }
+        save("skip")
+        onMain { car.stage!!.tap(100f, 400f) }
+        waitFor("แตะแล้วข้าม") { onMain { car.stage!!.playback.title == "SKIP1" && !car.stage!!.skippable } }
+        waitFor("ปุ่มหายไปหลังข้าม") { near(frame().getPixel(700, 400), 255, 0, 0) }
+        assertPlayingOn("เล่นต่อหลังข้าม")
 
         // จอคู่: มือถือจอจัตุรัสต้องเห็นวิดีโอเดียวกันตรงกลาง มีขอบดำบนล่าง
         val phone = ImageReader.newInstance(480, 480, PixelFormat.RGBA_8888, 3)
@@ -176,6 +175,12 @@ class CarDisplayTest {
         } }
         save("dark")
         assertPlayingOn("เสียงเล่นต่อในหน้ามืด")
+        showSkip()
+        SystemClock.sleep(500)
+        save("dark-skip")
+        onMain { car.stage!!.tap(100f, 100f) }
+        waitFor("ข้ามจากหน้ามืด") { onMain { car.stage!!.playback.title == "SKIP2" && !car.stage!!.skippable } }
+        assertPlayingOn("เล่นต่อหลังข้ามจากหน้ามืด")
         onMain { car.stage!!.tap(434f, 446f) }
         waitFor("ปุ่มพักในหน้ามืด") { onMain { !car.stage!!.playback.playing } }
         onMain { car.stage!!.tap(434f, 446f) }
@@ -198,6 +203,11 @@ class CarDisplayTest {
 
         onMain { car.stage!!.scroll(0f, 300f) }
         waitFor("เลื่อนหน้า") { near(frame().getPixel(100, 50), 0, 255, 0) }
+    }
+
+    private fun showSkip() {
+        onMain { car.stage!!.runForTest("document.getElementById('s').style.display='block'") }
+        waitFor("รู้ว่าข้ามได้") { onMain { car.stage!!.skippable } }
     }
 
     private fun assertPlayingOn(what: String) {
