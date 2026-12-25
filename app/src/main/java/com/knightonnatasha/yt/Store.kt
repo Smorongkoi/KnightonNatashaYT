@@ -37,6 +37,11 @@ class Store(context: Context) {
             prefs.edit().putString("w_url", v?.url).putString("w_title", v?.title).putInt("w_pos", v?.seconds ?: 0).apply()
         }
 
+    /** เคยกดติดตั้งซ้ำแล้ว ใช้บอกทางเลือกถัดไปเมื่อเครื่องไม่ยอมบันทึก */
+    var carInstallTried: Boolean
+        get() = prefs.getBoolean("car_install_tried", false)
+        set(v) = prefs.edit().putBoolean("car_install_tried", v).apply()
+
     var eq: EqSettings
         get() = EqSettings.decode(prefs.getString("eq", null))
         set(v) = prefs.edit().putString("eq", v.encode()).apply()

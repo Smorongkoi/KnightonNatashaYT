@@ -21,6 +21,7 @@ import com.knightonnatasha.yt.Ui.column
 import com.knightonnatasha.yt.Ui.dp
 import com.knightonnatasha.yt.Ui.label
 import com.knightonnatasha.yt.Ui.row
+import kotlin.concurrent.thread
 
 /** หน้าจัดการบนมือถือ */
 class MainActivity : Activity() {
@@ -69,8 +70,12 @@ class MainActivity : Activity() {
         if (isCar) {
             section("สถานะ")
             info(if (CarSession.current != null) "● เชื่อมต่อจอรถอยู่" else "○ ยังไม่ได้เปิดบนจอรถ")
-            info(if (installedForCar()) "● การติดตั้งพร้อมสำหรับ Android Auto" else
-                "▲ Android Auto อาจไม่แสดงแอพนี้ เพราะไม่ได้ติดตั้งด้วยสคริปต์ install.ps1 (ดูคู่มือใน GitHub)")
+            if (CarInstall.ready(this)) info("● การติดตั้งพร้อมสำหรับ Android Auto") else {
+                info(if (store.carInstallTried)
+                    "▲ มือถือเครื่องนี้ยังไม่บันทึกการติดตั้งแบบที่ Android Auto ยอมรับ ลองกดอีกครั้ง หรือติดตั้งผ่านคอมตามคู่มือใน GitHub"
+                else "▲ เหลืออีกหนึ่งขั้น: ติดตั้งแอพทับอีกครั้ง โดยขอให้มือถือบันทึกว่ามาจาก Play Store เพื่อให้ Android Auto แสดงแอพ ข้อมูลในแอพไม่หาย")
+                content.addGap(button("ติดตั้งให้ขึ้นจอรถ", true) { installForCar() }, 8)
+            }
             if (locationReady()) info("● ตรวจการจอดด้วย GPS ได้") else {
                 info("▲ ต้องอนุญาตตำแหน่งแบบ “แน่นอน” เพื่อรู้ว่ารถจอดหรือวิ่ง ตำแหน่งไม่ถูกบันทึกหรือส่งออก")
                 content.addGap(button("อนุญาตตำแหน่ง", true) {
@@ -103,9 +108,31 @@ class MainActivity : Activity() {
     private fun section(title: String) = content.addGap(label(title, 14f, Ui.ACCENT, true), 24)
     private fun info(text: String) = content.addGap(label(text, 15f), 6)
 
-    private fun installedForCar() = runCatching {
-        @Suppress("DEPRECATION") packageManager.getInstallerPackageName(packageName)
-    }.getOrNull() == "com.android.vending"
+    private fun installForCar() {
+        if (!packageManager.canRequestPackageInstalls()) {
+            toast("เปิด “อนุญาตจากแหล่งที่มานี้” แล้วกดย้อนกลับ")
+            runCatching { startActivityForResult(CarInstall.permissionIntent(this), REQUEST_SOURCE) }
+                .onFailure { toast("เปิดหน้าอนุญาตไม่ได้ ให้ติดตั้งผ่านคอมตามคู่มือ") }
+            return
+        }
+        toast("กด “อัปเดต” ในหน้าถัดไป แล้วแอพจะปิดเอง")
+        thread {
+            val apk = runCatching { CarInstall.prepare(this) }
+            runOnUiThread {
+                if (isFinishing) return@runOnUiThread
+                store.carInstallTried = true
+                apk.mapCatching { CarInstall.launch(this, it, REQUEST_INSTALL) }
+                    .onFailure { toast("เปิดตัวติดตั้งไม่ได้ ให้ติดตั้งผ่านคอมตามคู่มือ") }
+            }
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(code: Int, result: Int, data: Intent?) {
+        super.onActivityResult(code, result, data)
+        // กลับมาจากหน้าอนุญาต: ไปต่อให้เลย ไม่ต้องกดซ้ำ
+        if (code == REQUEST_SOURCE && packageManager.canRequestPackageInstalls()) installForCar()
+    }
 
     private fun browse(url: String?) =
         startActivity(Intent(this, BrowserActivity::class.java).putExtra(BrowserActivity.EXTRA_URL, url))
@@ -209,5 +236,10 @@ class MainActivity : Activity() {
         render()
     }
 
-    private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
+    private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_LONG).show()
+
+    private companion object {
+        const val REQUEST_SOURCE = 2
+        const val REQUEST_INSTALL = 3
+    }
 }
