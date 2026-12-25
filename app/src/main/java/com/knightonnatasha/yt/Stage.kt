@@ -77,9 +77,9 @@ class Stage(context: Context, private val store: Store) : FrameLayout(context) {
         setBackgroundColor(Ui.BG)
         isClickable = true // กันการแตะทะลุ
         visibility = GONE
-        addView(context.label("ซ่อนภาพไว้ ฟังเสียงได้ตามปกติ", 16f, Ui.ACCENT))
-        addView(coverTitle)
-        addView(context.label("จอดรถให้สนิท แล้วกดปุ่ม “จอดแล้ว เปิดภาพ”", 14f, Ui.MUTED))
+        addGap(context.label("ซ่อนภาพไว้ ฟังเสียงได้ตามปกติ", 16f, Ui.ACCENT).apply { gravity = Gravity.CENTER })
+        addGap(coverTitle, 6)
+        addGap(context.label("จอดรถให้สนิท แล้วกดปุ่ม “จอดแล้ว เปิดภาพ”", 14f, Ui.MUTED).apply { gravity = Gravity.CENTER }, 6)
     }
 
     private val darkPlay = darkButton(R.drawable.ic_play, "เล่นหรือพัก") { togglePlay() }
@@ -181,6 +181,7 @@ class Stage(context: Context, private val store: Store) : FrameLayout(context) {
         return true
     }
 
+    internal fun debugVideo(result: (String) -> Unit) = web.evaluateJavascript(PageScripts.DIAGNOSE, result)
     fun play() = js(PageScripts.PLAY)
     fun pause() = js(PageScripts.PAUSE)
     fun togglePlay() = if (playback.playing) pause() else play()

@@ -130,7 +130,11 @@ class CarDisplayTest {
 
         // หน้ามืดขณะรถวิ่ง: จอดำ เสียงต่อ ปุ่มเล็กล่างจอทำงาน (ปุ่ม 52dp เว้นข้างละ 8dp รวม 4 ปุ่ม)
         onMain { car.stage!!.setDark(true) }
-        waitFor("จอดำ") { near(frame().getPixel(400, 200), 0, 0, 0) && near(frame().getPixel(20, 470), 0, 0, 0) }
+        waitFor("จอดำ") { frame().let { b ->
+            // ดำสนิททั้งจอ ยกเว้นปุ่มแถวล่าง ซึ่งต้องมองเห็นครบ 4 ปุ่ม
+            (0 until W step 10).all { x -> (0 until 400 step 10).all { y -> b.getPixel(x, y) == Color.BLACK } } &&
+                listOf(298, 366, 434, 502).all { cx -> (cx - 12..cx + 12).any { x -> Color.red(b.getPixel(x, 446)) > 90 } }
+        } }
         save("dark")
         assertPlayingOn("เสียงเล่นต่อในหน้ามืด")
         onMain { car.stage!!.tap(434f, 446f) }
@@ -168,6 +172,7 @@ class CarDisplayTest {
         SystemClock.sleep(25_000)
         save("youtube")
         Log.i("KNTEST", "youtube playback=" + onMain { car.stage!!.playback })
+        onMain { car.stage!!.debugVideo { Log.i("KNTEST", "youtube video: $it") } }
         onMain { Store(ctx).eq = EqSettings.PRESETS[1]; car.stage!!.play() }
         SystemClock.sleep(5_000)
         val a = onMain { car.stage!!.playback }

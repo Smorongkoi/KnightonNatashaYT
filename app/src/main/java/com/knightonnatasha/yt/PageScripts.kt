@@ -19,6 +19,13 @@ object PageScripts {
         return {has:true,playing:!v.paused&&!v.ended,pos:v.currentTime||0,dur:d||0,
           title:(m&&m.title)||document.title||'',artist:(m&&m.artist)||''};""")
 
+    /** สำหรับชุดทดสอบ: เหตุผลที่วิดีโอไม่เดิน */
+    val DIAGNOSE = run("""
+        var v=pick(), mp=document.getElementById('movie_player');
+        var e=document.querySelector('.ytp-error,.playability-status-message,ytm-player-error-message-renderer');
+        return {ready:v&&v.readyState,net:v&&v.networkState,err:v&&v.error&&v.error.message,src:v&&String(v.currentSrc).slice(0,30),
+          state:mp&&mp.getPlayerState&&mp.getPlayerState(),msg:e&&e.innerText};""")
+
     val PLAY = run("var v=pick(); if(v){v.muted=false; var p=v.play(); if(p&&p.catch)p.catch(function(){});} return !!v;")
     val PAUSE = run("document.querySelectorAll('video,audio').forEach(function(v){v.pause();}); return true;")
 

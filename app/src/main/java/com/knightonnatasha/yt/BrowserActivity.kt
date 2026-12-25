@@ -37,7 +37,8 @@ class BrowserActivity : Activity() {
             background = card()
             setPadding(dp(12), dp(12), dp(12), dp(12))
             setOnClickListener { action() }
-        }, LinearLayout.LayoutParams(dp(48), dp(48)).apply { setMargins(dp(6), dp(5), dp(6), dp(5)) })
+        }, // แบ่งความสูงเท่ากัน ปุ่มจึงไม่ตกขอบบนจอรถที่เตี้ย
+        LinearLayout.LayoutParams(dp(52), 0, 1f).apply { setMargins(dp(6), dp(3), dp(6), dp(3)) })
         add(R.drawable.ic_home, "หน้าแรก") { stage.showHome() }
         add(R.drawable.ic_back, "ย้อนกลับ") { if (!stage.back()) finish() }
         add(R.drawable.ic_play, "เล่นหรือพัก") { stage.togglePlay() }
